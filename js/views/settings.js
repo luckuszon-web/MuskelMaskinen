@@ -24,7 +24,8 @@ export function render(root) {
       <p class="muted small">${d.sessions.length} pas og ${d.weights.length} vægtmålinger.</p>
       <button class="btn ghost" data-act="reset">Slet alle data</button>
     </div>
-    <p class="muted small center">MuskelMaskinen · virker uden net · data forlader aldrig telefonen</p>
+    <p class="muted small center">MuskelMaskinen · virker uden net · data forlader aldrig telefonen<br>
+      Tegninger: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, CC BY-SA 4.0</p>
   </div>`;
 
   root.onclick = async (e) => {

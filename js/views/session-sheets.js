@@ -2,6 +2,7 @@
 import { getData, update } from '../store.js';
 import { esc, openSheet, confirmSheet, toast } from '../ui.js';
 import { makeItem, finishSession, finishedSets } from '../actions.js';
+import { illustrationLarge } from '../lib/illustrations.js';
 
 export function openSwap(idx) {
   const a = getData().active;
@@ -62,4 +63,8 @@ export async function openDiscard() {
 function discard() {
   update((d) => { d.active = null; });
   location.hash = '#/';
+}
+
+export function openIllustration(name) {
+  openSheet(`<h2>${esc(name)}</h2>${illustrationLarge(name)}<button class="btn" data-act="close">Luk</button>`, (act, _el, close) => close());
 }

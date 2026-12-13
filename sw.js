@@ -1,13 +1,14 @@
 // Service worker: appen virker uden net i fitnesscentret.
 // Netværk først (så opdateringer altid kommer med), ellers den gemte kopi.
-const CACHE = 'mm-v1';
+const CACHE = 'mm-v2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-180.png',
   'js/main.js', 'js/store.js', 'js/program.js', 'js/ui.js', 'js/actions.js',
   'js/lib/format.js', 'js/lib/training.js', 'js/lib/bodyweight.js', 'js/lib/chart.js', 'js/lib/device.js',
   'js/views/home.js', 'js/views/session.js', 'js/views/session-timer.js', 'js/views/session-sheets.js',
   'js/views/weight.js', 'js/views/weight-shared.js', 'js/views/history.js', 'js/views/session-detail.js',
-  'js/views/exercise.js', 'js/views/settings.js', 'js/views/program-editor.js',
+  'js/views/exercise.js', 'js/views/settings.js', 'js/views/program-editor.js', 'js/lib/illustrations.js',
+  ...'0122 0138 0042 0028 0025 0118 0099 0018 0224 0004 0087 0093 0129 0127 0205 0281'.split(' ').flatMap((i) => [`img/oevelser/${i}-1.svg`, `img/oevelser/${i}-2.svg`]),
 ];
 
 self.addEventListener('install', (e) => {

@@ -47,6 +47,10 @@ for (const [tag, dev] of sizes) {
   await page.locator('[data-act="check"]').first().click();
   await page.locator('#timer:not([hidden])').waitFor();
   await check(page, 'pas', tag);
+  await page.locator('.illu').click();
+  await page.locator('.illu-large img').first().waitFor();
+  await check(page, 'tegning', tag);
+  await page.locator('.sheet [data-act="close"]').click();
   await page.locator('[data-act="swap"]').click();
   await check(page, 'byt', tag);
   await page.locator('.sheet-backdrop').click({ position: { x: 10, y: 10 } });

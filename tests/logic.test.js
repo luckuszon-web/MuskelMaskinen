@@ -89,3 +89,20 @@ test('tal på dansk', () => {
   assert.equal(fmtSigned(0.34), '+0,3');
   assert.equal(fmtSigned(-0.5), '−0,5');
 });
+
+test('alle øvelser i standardprogrammet har en tegning, og filerne findes', async () => {
+  const { illustrationFor } = await import('../js/lib/illustrations.js');
+  const { defaultProgram } = await import('../js/program.js');
+  const { existsSync } = await import('node:fs');
+  const p = defaultProgram();
+  for (const s of [...p.A, ...p.B]) {
+    for (const name of [s.name, ...s.alts]) {
+      const imgs = illustrationFor(name);
+      assert.ok(imgs, `mangler tegning: ${name}`);
+      for (const f of imgs) assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f);
+    }
+  }
+  assert.equal(illustrationFor('Bulgarsk split squat')[0], 'img/oevelser/0129-1.svg');
+  assert.equal(illustrationFor('Rumænsk dødløft')[0], 'img/oevelser/0118-1.svg');
+  assert.equal(illustrationFor('Yoga'), null);
+});

@@ -188,3 +188,21 @@ body.in-session .view { padding-bottom: calc(180px + var(--safe-b)); }
 .stack > .btn, .sheet .stack > .btn { display: flex; width: 100%; }
 .seg button { white-space: nowrap; font-size: 15px; padding: 0 4px; }
 .card.link.row { display: flex; }
+
+/* Øvelsestegninger (streg på mørk baggrund) */
+.stack-s > * + * { margin-top: 8px; }
+.ex-head { display: flex; gap: 12px; align-items: flex-start; }
+.ex-head .btn.small { min-height: 44px; }
+.illu {
+  position: relative; flex: 0 0 auto; width: 92px; height: 128px; padding: 4px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--border); cursor: pointer;
+}
+.illu img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
+.illu img + img { animation: illu-swap 3s ease-in-out infinite; }
+@keyframes illu-swap { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .illu img + img { animation: none; opacity: 0; } }
+.illu-large { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.illu-large figure { margin: 0; text-align: center; }
+.illu-large img { width: 100%; max-height: 300px; object-fit: contain; }
+.illu-large figcaption { font-size: 13px; color: var(--muted); }
+.sheet > .btn { display: flex; width: 100%; }

@@ -5,7 +5,8 @@ import { fmt, fmtClock, parseNum } from '../lib/format.js';
 import { exerciseHistory, formatSets, hitTop, topKg } from '../lib/training.js';
 import { keepAwake, unlockAudio } from '../lib/device.js';
 import { startTimer, stopTimer, startRest } from './session-timer.js';
-import { openSwap, openFinish, openDiscard } from './session-sheets.js';
+import { openSwap, openFinish, openDiscard, openIllustration } from './session-sheets.js';
+import { illustrationThumb } from '../lib/illustrations.js';
 
 export function render(root) {
   const a = getData().active;
@@ -25,11 +26,14 @@ export function render(root) {
   <div class="s-dots">${a.items.map((x, i) => `<button data-act="goto" data-i="${i}" aria-label="${esc(x.name)}"
     class="${i === a.idx ? 'cur' : ''} ${x.log.length && x.log.every((s) => s.done) ? 'done' : ''}"></button>`).join('')}</div>
   <section class="stack">
-    <div class="row between gap">
-      <h1 class="grow">${esc(it.name)}</h1>
-      <button class="btn small" data-act="swap">${icon.swap}<span>Byt</span></button>
+    <div class="ex-head">
+      <div class="grow stack-s">
+        <h1>${esc(it.name)}</h1>
+        <p class="muted">${it.sets} sæt · ${it.repMin} til ${it.repMax} reps · pause ${fmtClock(it.rest)}</p>
+        <button class="btn small" data-act="swap">${icon.swap}<span>Byt øvelse</span></button>
+      </div>
+      ${illustrationThumb(it.name)}
     </div>
-    <p class="muted">${it.sets} sæt · ${it.repMin} til ${it.repMax} reps · pause ${fmtClock(it.rest)}</p>
     <p class="last">${last ? `Sidst: <strong>${esc(formatSets(last.sets))}</strong>` : 'Første gang. Find en vægt, du kan tage i intervallet.'}</p>
     ${badge(it)}
     <div class="sets">
@@ -91,6 +95,7 @@ function onClick(e) {
   if (act === 'delset') return update((d) => { d.active.items[a.idx].log.pop(); });
   if (act === 'deload') return update((d) => { d.active.items[a.idx].log.forEach((s) => { if (!s.done) s.kg = it.prog.kg; }); d.active.items[a.idx].prog = null; });
   if (act === 'swap') return openSwap(a.idx);
+  if (act === 'illu') return openIllustration(it.name);
   if (act === 'finish') return openFinish();
   if (act === 'discard') return openDiscard();
 }
