@@ -5,6 +5,7 @@ import { fmt, fmtDate, fmtShort, keyFromDay, dayNum } from '../lib/format.js';
 import { exerciseHistory, e1rm, topKg, formatSets } from '../lib/training.js';
 import { lineChart } from '../lib/chart.js';
 import { illustrationLarge } from '../lib/illustrations.js';
+import { noteHtml } from '../workout/notes.js';
 
 export function render(root, name) {
   const hist = exerciseHistory(getData().sessions, name);
@@ -22,6 +23,7 @@ export function render(root, name) {
   <div class="row gap"><a class="btn icon ghost" href="#/historik" aria-label="Tilbage">${icon.left}</a><h1 class="grow">${esc(name)}</h1></div>
   <div class="stack" style="margin-top:14px">
     ${illustrationLarge(name) ? `<div class="card">${illustrationLarge(name)}</div>` : ''}
+    <div class="card ex-note">${noteHtml(name)}</div>
     <div class="card row between gap">
       <div><div class="lbl">Bedste 1RM (estimat)</div><div class="big">${rows.length ? fmt(Math.round(best * 2) / 2) : 'ingen'}</div></div>
       <div class="right"><div class="lbl">Tungeste sæt</div><div class="delta">${rows.length ? `${fmt(maxHeavy)} kg` : 'ingen'}</div></div>

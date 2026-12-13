@@ -206,3 +206,39 @@ test('træningsvindue: tællede sæt, volumen, tid og estimeret tid tilbage', as
   assert.equal(fmtElapsed(61_000), '1:01');
   assert.equal(fmtElapsed(3_725_000), '1:02:05');
 });
+
+test('overblik: muskelsæt, procent, sidste samme pas og rekorder', async () => {
+  const { muscleSets, pctChange, previousSame, livePRs, sessionTotals } = await import('../js/lib/workout-stats.js');
+  const bench = { p: ['bryst'], s: ['triceps', 'forskulder'] };
+  const dip = { p: ['bryst', 'triceps'], s: ['forskulder'] };
+  assert.deepEqual(muscleSets([{ lib: bench, sets: 3 }, { lib: dip, sets: 2 }, { lib: null, sets: 4 }]), { bryst: 5, triceps: 3.5, forskulder: 2.5 });
+  assert.equal(pctChange(110, 100), 10);
+  assert.equal(pctChange(5, 0), null);
+  const s1 = sess('1', '2026-12-01', 'A', 'Squat', [[60, 8], [60, 8]]);
+  const s2 = sess('2', '2026-12-05', 'A', 'Squat', [[65, 8]]);
+  const s3 = sess('3', '2026-12-03', 'B', 'Squat', [[70, 5]]);
+  assert.equal(previousSame([s1, s2, s3], 'A').id, '2');
+  assert.equal(previousSame([s1, s2, s3], 'A', s2).id, '1');
+  assert.equal(previousSame([s1, s2, s3], 'A', s1), null);
+  assert.deepEqual(sessionTotals(s1), { sets: 2, reps: 16, volume: 960, exercises: 1 });
+  const items = [{ name: 'Squat', log: [{ kg: 70, reps: 8, done: true }, { kg: 100, reps: 1, w: true, done: true }] }, { name: 'Ny', log: [{ kg: 20, reps: 8, done: true }] }];
+  const best = (n) => (n === 'Squat' ? { kg: 65, reps: 8 } : null);
+  assert.deepEqual(livePRs(items, best), [{ name: 'Squat', kg: 70, reps: 8 }]);
+});
+
+test('gem som program: ét pas med øvelserne og antal sæt', async () => {
+  const { programFromSession } = await import('../js/lib/program-from-session.js');
+  let n = 0;
+  const s = { id: 's', pass: 'FRI', date: '2026-12-13', exercises: [
+    { name: 'Squat', lib: null, sets: [{ kg: 60, reps: 8 }, { kg: 60, reps: 8 }] },
+    { name: 'Kettlebell swing', lib: null, repMin: 10, repMax: 15, sets: [{ kg: 16, reps: 15 }] },
+  ] };
+  const { program, key, slots } = programFromSession(s, 'Mit pas', () => `x${n++}`);
+  assert.equal(program.name, 'Mit pas');
+  assert.deepEqual(program.passes, [{ key, name: 'Mit pas' }]);
+  assert.equal(slots.length, 2);
+  assert.equal(slots[0].lib != null, true);
+  assert.equal(slots[0].sets, 2);
+  assert.deepEqual([slots[1].lib, slots[1].sets, slots[1].repMin, slots[1].repMax], [null, 1, 10, 15]);
+  assert.ok(program.id.startsWith('c') && key.startsWith('C'));
+});

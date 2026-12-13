@@ -1,5 +1,6 @@
 // Rene beregninger om et igangværende eller gemt pas: tællede sæt, volumen, tid og muskelsæt.
 // Opvarmningssæt (w) tæller aldrig med i sæt, volumen, progression eller rekorder.
+import { e1rm } from './training.js';
 
 /** Sæt der gemmes: krydset af, eller kg og reps skrevet ind (grå hjælpetal tæller ikke). */
 export const countedSets = (item) => item.log.filter((x) => !x.w && x.reps > 0 && x.kg != null && (x.done || x.typed));
@@ -45,4 +46,37 @@ export const pctChange = (now, before) => (before > 0 ? ((now - before) / before
 /** Estimeret tid tilbage i sekunder: resterende sæt × (pause + 40 s). */
 export function etaSeconds(active) {
   return active.items.reduce((t, it) => t + it.log.filter((s) => !s.done && !s.typed && !s.w).length * ((it.rest || 90) + 40), 0);
+}
+
+/** Totaler for et gemt pas. */
+export function sessionTotals(s) {
+  let sets = 0; let reps = 0; let volume = 0;
+  for (const e of s?.exercises ?? []) {
+    const ok = e.sets.filter((x) => !x.w && x.reps > 0);
+    sets += ok.length;
+    reps += ok.reduce((n, x) => n + x.reps, 0);
+    volume += volumeOf(ok);
+  }
+  return { sets, reps, volume, exercises: (s?.exercises ?? []).length };
+}
+
+const when = (s) => `${s.date} ${s.startedAt ?? ''}`;
+/** Seneste gemte pas med samme pas-nøgle før `before` (et gemt pas), eller før alt hvis before mangler. */
+export function previousSame(sessions, pass, before = null) {
+  return sessions
+    .filter((s) => s.pass === pass && s.id !== before?.id && (!before || when(s) < when(before)))
+    .sort((a, b) => (when(a) < when(b) ? -1 : 1)).at(-1) ?? null;
+}
+
+/** Rekorder i det aktive pas: bedste sæt (estimeret 1RM) slår det bedste fra tidligere. bestOf(navn) giver tidligere bedste sæt. */
+export function livePRs(items, bestOf) {
+  const out = [];
+  for (const it of items) {
+    const c = countedSets(it);
+    if (!c.length) continue;
+    const top = c.reduce((a, b) => (e1rm(b.kg, b.reps) > e1rm(a.kg, a.reps) ? b : a));
+    const prev = bestOf(it.name);
+    if (prev && e1rm(top.kg, top.reps) > e1rm(prev.kg, prev.reps) + 1e-9) out.push({ name: it.name, kg: top.kg, reps: top.reps });
+  }
+  return out;
 }

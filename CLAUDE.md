@@ -26,7 +26,11 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   `active.idx`, -1 = alle lukket), `stepper.js` (− og + med hold-for-gentag; kg i øvelsens `inc`), `menu.js` (⋯: byt, info, flyt,
   supersæt, fjern), `add.js` (fuld vælger med Luk og multivalg), `bubble.js` (flydende timerboble, trækkes og lægger sig mod kanten,
   `data.bubblePos`; quick-timere `data.timers`, auto-pause ved ✓ `data.autoRest`), `notes.js` (`data.notes[navn]`), `overview.js`.
-  Beregninger i `js/lib/workout-stats.js` (rene funktioner, testet).
+  Beregninger i `js/lib/workout-stats.js` (rene funktioner, testet). Overblik (`overview.js`) og opsummeringen af et gemt pas
+  (`views/session-summary.js`, øverst og nederst i `session-detail.js`) deler byggeklodser i `js/lib/session-blocks.js`: tal, sammenligning
+  med sidste samme pas (`previousSame`, ikke for `FRI`), rekorder (`livePRs`), volumen pr. øvelse og muskelsæt med kropskort.
+  "Gem som program" (`lib/program-from-session.js`): ét pas med øvelserne og antal sæt; spørger om det skal være aktivt.
+  Noten vises også på øvelsens fremgangsside (`exercise.js`).
   Sæt: tomme felter viser sidste gangs tal gråt (`hk`/`hr`); ✓ på et tomt sæt bruger de grå tal. Et sæt gemmes, når det er krydset af
   eller kg og reps er skrevet ind (`typed`). Opvarmningssæt (`w`) tæller aldrig i sæt, volumen, progression eller rekorder.
   Fri træning: pas-nøglen `FRI` (`FREE` i `programs.js`). Arkene (`openSheet`) følger tastaturet (visualViewport) og lukkes med swipe ned.

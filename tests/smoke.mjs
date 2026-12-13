@@ -76,6 +76,13 @@ for (const [tag, dev] of sizes) {
   await page.locator('.bubble').click();
   await page.locator('.bubble-menu [data-b="stop"]').click();
   await page.locator('.bubble').waitFor({ state: 'hidden' });
+  // Overblik: tal, sammenligning, volumen og muskler.
+  await page.locator('.wo [data-tab="ov"]').click();
+  await page.getByText('Volumen pr. øvelse').waitFor();
+  await page.getByText('Muskler i dag').waitFor();
+  await page.getByText('Mod sidste gang').waitFor();
+  await check(page, 'overblik', tag);
+  await page.locator('.wo [data-tab="ex"]').click();
   // Minimér, åbn igen fra mini-bjælken, og swipe ned.
   await page.locator('.wo [data-act="min"]').click();
   await page.locator('.wo-mini').waitFor();
@@ -93,6 +100,7 @@ for (const [tag, dev] of sizes) {
   await page.locator('.wo [data-act="finish"]').click();
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();
+  await page.getByText('Muskler i dag').waitFor();
   await check(page, 'afsluttet', tag);
 
   for (const [hash, name] of [['#/vaegt', 'vaegt'], ['#/historik', 'historik'], ['#/oevelse/Squat', 'oevelse'], ['#/indstillinger', 'indstillinger'], ['#/program/A', 'program']]) {
@@ -204,6 +212,12 @@ for (const [tag, dev] of sizes) {
   await page.getByText('2 af').first().waitFor();
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();
+  // Gem den frie træning som program og gør det aktivt.
+  await page.locator('[data-act="saveprog"]').click();
+  await page.locator('.sheet input[name=n]').fill('Mit kettlebellpas');
+  await page.locator('.sheet button[type=submit]').click();
+  await page.locator('.sheet [data-act="yes"]').click();
+  await page.getByText('Mit kettlebellpas er valgt').waitFor();
   await page.locator('[data-act="edit"]').click();
   await page.locator('[data-f="reps"][data-e="1"]').first().fill('20');
   await page.locator('[data-f="reps"][data-e="1"]').first().dispatchEvent('change');
@@ -222,7 +236,15 @@ for (const [tag, dev] of sizes) {
   await page.goto(base + '#/bibliotek/rdl');
   await page.locator('.ratings').waitFor();
   await check(page, 'galleri-karakter', tag);
+  await page.goto(base + '#/oevelse/Squat');
+  await page.locator('.ex-note [data-note-open]').click();
+  await page.locator('.ex-note textarea').fill('Stang i hak 5');
+  await page.reload();
+  await page.locator('.ex-note textarea').waitFor();
+  if (await page.locator('.ex-note textarea').inputValue() !== 'Stang i hak 5') errors.push(`${tag}: noten blev ikke gemt`);
   await page.goto(base + '#/');
+  await page.getByText('Mit kettlebellpas').first().waitFor();
+  await check(page, 'eget-program', tag);
   await page.locator('[data-act="editprog"]').click();
   await page.locator('.sheet a[href^="#/program/"]').first().click();
   await page.getByText('Vælg øvelser fra biblioteket').waitFor();

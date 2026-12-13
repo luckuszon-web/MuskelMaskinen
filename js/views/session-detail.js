@@ -5,6 +5,7 @@ import { esc, icon, confirmSheet, toast } from '../ui.js';
 import { fmt, fmtDate, parseNum, todayKey } from '../lib/format.js';
 import { personalRecords, hitTop } from '../lib/training.js';
 import { passName } from '../programs.js';
+import { summaryTop, summaryBottom, openSaveProgram } from './session-summary.js';
 
 let editing = false;
 
@@ -25,6 +26,7 @@ export function render(root, id) {
     const act = b.dataset.act;
     const ei = Number(b.dataset.e);
     const si = Number(b.dataset.s);
+    if (act === 'saveprog') return openSaveProgram(s);
     if (act === 'edit') { editing = !editing; if (!editing) toast('Ændringer gemt'); return render(root, id); }
     if (act === 'delset') return change(id, (x) => { x.exercises[ei].sets.splice(si, 1); if (!x.exercises[ei].sets.length) x.exercises.splice(ei, 1); });
     if (act === 'addset') return change(id, (x) => { const p = x.exercises[ei].sets.at(-1); x.exercises[ei].sets.push({ kg: p?.kg ?? 0, reps: p?.reps ?? 1 }); });
@@ -61,7 +63,7 @@ function viewHtml(d, s, id, fresh) {
   const prs = personalRecords(d.sessions).get(id) ?? [];
   const slots = Object.values(d.program).flat();
   const incFor = (e) => (slots.find((x) => x.id === e.slotId) ?? slots.find((x) => x.name === e.name))?.inc ?? 2.5;
-  return `
+  return `${summaryTop(s)}
     ${prs.length ? `<div class="card stack"><div class="row gap"><span class="icon-tile">${icon.trophy}</span><h3>Nye rekorder</h3></div>${prs.map((p) => `<p>${esc(p.name)}: <strong>${fmt(p.kg)} kg × ${p.reps}</strong> <span class="muted small">(1RM ca. ${fmt(Math.round(p.e1rm * 2) / 2)} kg)</span></p>`).join('')}</div>` : ''}
     ${s.exercises.map((e) => {
       const pr = prs.find((p) => p.name === e.name);
@@ -72,7 +74,7 @@ function viewHtml(d, s, id, fresh) {
         ${up ? `<p class="badge">${icon.up} Sæt vægten op næste gang: ${fmt(Math.max(...e.sets.map((x) => x.kg)) + incFor(e))} kg</p>` : ''}
       </a>`;
     }).join('')}
-    ${fresh ? '<a class="btn primary" href="#/">Til forsiden</a>' : ''}`;
+    ${summaryBottom(s, fresh)}`;
 }
 
 function editHtml(s) {

@@ -23,3 +23,6 @@ export function slotFromLib(e, id) {
   const [sets, repMin, repMax, rest, inc] = e.d;
   return { id, lib: e.id, name: e.name, sets, repMin, repMax, rest, inc, alts: [] };
 }
+
+/** Bibliotekets øvelse for en øvelse i et pas eller program: via lib-id, ellers navnet. */
+export const libFor = (x) => (x?.lib && libById(x.lib)) || libFind(x?.name);
