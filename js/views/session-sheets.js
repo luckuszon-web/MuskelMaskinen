@@ -2,13 +2,18 @@
 import { getData, update } from '../store.js';
 import { esc, openSheet, confirmSheet, toast } from '../ui.js';
 import { makeItem, finishSession, finishedSets } from '../actions.js';
-import { illustrationLarge } from '../lib/illustrations.js';
+import { LIBRARY, libFind } from '../data/library.js';
+import { findLib } from './exercise-info.js';
 
 export function openSwap(idx) {
   const a = getData().active;
   const it = a.items[idx];
+  const cur = findLib(it.name, it.lib);
+  const similar = cur ? LIBRARY.filter((e) => e.id !== cur.id && !it.alts.includes(e.name) && e.p.some((m) => cur.p.includes(m))).slice(0, 8) : [];
   openSheet(`<h2>Byt ${esc(it.name)}</h2>
     ${it.alts.length ? `<div class="stack">${it.alts.map((n) => `<button class="btn" data-act="pick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    ${similar.length ? `<p class="muted small">Andre øvelser til de samme muskler</p>
+      <div class="chips">${similar.map((e) => `<button class="chip" data-act="pick" data-n="${esc(e.name)}">${esc(e.name)}</button>`).join('')}</div>` : ''}
     <form class="row gap"><input class="input grow" name="n" placeholder="Anden øvelse" autocomplete="off"><button class="btn small primary">Brug</button></form>
     <label class="row gap check-row"><input type="checkbox" name="keep"> Brug også næste gang</label>`,
   (act, el, close, root) => {
@@ -30,6 +35,7 @@ function swap(idx, name, keep) {
     if (keep && slot.name !== name && d.program[d.active.pass].includes(slot)) {
       slot.alts = [slot.name, ...(slot.alts ?? [])].filter((n) => n !== name);
       slot.name = name;
+      slot.lib = libFind(name)?.id ?? null;
     }
   });
   toast(`Byttet til ${name}`);
@@ -65,6 +71,3 @@ function discard() {
   location.hash = '#/';
 }
 
-export function openIllustration(name) {
-  openSheet(`<h2>${esc(name)}</h2>${illustrationLarge(name)}<button class="btn" data-act="close">Luk</button>`, (act, _el, close) => close());
-}

@@ -1,3 +1,4 @@
+import { libById, libFind } from '../data/library.js';
 // Tegning til en øvelse ud fra navnet (også egne navne og alternativer). Rækkefølgen betyder noget:
 // de mest specifikke mønstre står først. Tegninger: Everkinetic, CC BY-SA 4.0 (se img/oevelser/LICENS.md).
 const RULES = [
@@ -22,23 +23,25 @@ const RULES = [
   [/curl/, '0224'],
 ];
 
-export function illustrationFor(name) {
+/** Tegning ud fra bibliotekets id, ellers navnet i biblioteket, ellers mønstrene ovenfor. */
+export function illustrationFor(name, libId = null) {
+  const lib = (libId && libById(libId)) || libFind(name);
   const n = String(name ?? '').toLowerCase();
-  const hit = RULES.find(([re]) => re.test(n));
-  return hit ? [`img/oevelser/${hit[1]}-1.svg`, `img/oevelser/${hit[1]}-2.svg`] : null;
+  const id = lib?.img ?? RULES.find(([re]) => re.test(n))?.[1];
+  return id ? [`img/oevelser/${id}-1.svg`, `img/oevelser/${id}-2.svg`] : null;
 }
 
 /** Lille animeret miniature (skifter mellem start og slut). Tom streng, hvis der ingen tegning er. */
-export function illustrationThumb(name, act = 'illu') {
-  const imgs = illustrationFor(name);
+export function illustrationThumb(name, act = 'illu', libId = null) {
+  const imgs = illustrationFor(name, libId);
   if (!imgs) return '';
   return `<button class="illu" data-act="${act}" aria-label="Vis tegning af ${name.replace(/"/g, '')}">
     <img src="${imgs[0]}" alt="" decoding="async"><img src="${imgs[1]}" alt="" decoding="async"></button>`;
 }
 
 /** De to positioner i bevægelsen side om side. */
-export function illustrationLarge(name) {
-  const imgs = illustrationFor(name);
+export function illustrationLarge(name, libId = null) {
+  const imgs = illustrationFor(name, libId);
   if (!imgs) return '';
   return `<div class="illu-large">
     <figure><img src="${imgs[0]}" alt="Position 1"></figure>

@@ -2,7 +2,7 @@
 import { getData } from '../store.js';
 import { esc, icon } from '../ui.js';
 import { fmt, fmtDate } from '../lib/format.js';
-import { passName } from '../program.js';
+import { passName, passShort } from '../programs.js';
 import { sortedSessions, personalRecords, exerciseNames, exerciseHistory, topKg } from '../lib/training.js';
 
 let tab = 'pas';
@@ -16,7 +16,7 @@ export function render(root) {
     const sets = s.exercises.reduce((n, e) => n + e.sets.length, 0);
     const n = prs.get(s.id)?.length ?? 0;
     return `<li><a href="#/historik/${s.id}">
-      <span class="pass-tag">${esc(s.pass)}</span>
+      <span class="pass-tag">${esc(passShort(s.pass))}</span>
       <span class="grow"><strong>${esc(fmtDate(s.date))}</strong><br><span class="muted small">${esc(passName(s.pass))} · ${s.exercises.length} øvelser · ${sets} sæt</span></span>
       ${n ? `<span>🏆${n > 1 ? ` ${n}` : ''}</span>` : ''}${icon.right}</a></li>`;
   }).join('');

@@ -20,6 +20,12 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
 - **Programmer:** `PROGRAMS` i `js/program.js` (Helkrop A/B, Upper/Lower UP/LO, Push/Pull PU/PL). Øvelser pr. pas i
   `data.program[nøgle]`, valgt program i `data.activeProgram`. Næste pas = det efter seneste pas fra samme program.
   `normalize()` tilføjer manglende pas til gamle data uden at røre egne ændringer.
+- **Øvelsesbibliotek:** `js/data/exercises-lower.js` og `-upper.js` (navn, kategori, tegning, primære/sekundære muskler,
+  standard [sæt, reps fra, reps til, pause, spring], udstyr, forklaring, tips, andre navne). Muskler og kategorier i `js/data/muscles.js`,
+  kropskort i `js/lib/bodymap.js`. Slots i programmer har `lib` (id); ellers findes øvelsen via navn (`libFind`).
+  Galleri `#/bibliotek`, byg program `#/nyt-program` (egne programmer i `data.customPrograms`, pas-nøgler `C…`),
+  kryds øvelser af til et pas `#/vaelg/<nøgle>`. Info-arket (`exercise-info.js`) åbnes fra tegningen i pas og programredigering.
+  Ny øvelse: tilføj i datafilen (testen tjekker muskler, tegning og at standardprogrammets navne findes).
 - **Regler i domænet:** Op i vægt når alle planlagte sæt rammer toppen af intervallet (+`inc` kg pr. øvelse: 5 underkrop,
   2,5 overkrop, 1 sidehævninger/curls). Ned 10 % (afrundet til 2,5 eller 1 kg) når et sæt er under bunden to pas i træk.
   Kalorier: +200 hvis 7-dages snit ikke er steget på 14 dage, −200 hvis over 0,75 kg/uge to uger i træk. Accept giver 14 dages ro, "Ikke nu" 7 dage.

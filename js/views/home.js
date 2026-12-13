@@ -5,7 +5,7 @@ import { fmt, fmt1, fmtSigned, todayKey, dayNum } from '../lib/format.js';
 import { nextPass, sessionsThisWeek, progression } from '../lib/training.js';
 import { avg7, weeklyChange } from '../lib/bodyweight.js';
 import { startSession } from '../actions.js';
-import { programById, passName, PROGRAMS } from '../program.js';
+import { programById, passName, allPrograms } from '../programs.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
 
 export function render(root) {
@@ -26,7 +26,7 @@ export function render(root) {
   <div class="stack">
     ${d.active
       ? `<a class="btn-hero" href="#/pas"><strong>Fortsæt ${esc(passName(d.active.pass))}</strong><span>Øvelse ${d.active.idx + 1} af ${d.active.items.length}</span></a>`
-      : `<div class="seg prog-seg" role="radiogroup" aria-label="Vælg program">${PROGRAMS.map((p) =>
+      : `<div class="seg prog-seg" role="radiogroup" aria-label="Vælg program">${allPrograms().map((p) =>
           `<button role="radio" aria-checked="${p.id === prog.id}" data-prog="${p.id}" class="${p.id === prog.id ? 'on' : ''}">${esc(p.name.replace(/ \/ /g, '/'))}</button>`).join('')}</div>
         <button class="btn-hero" data-act="start" data-p="${pass}"><strong>Start ${esc(passName(pass))}</strong>
           <span>${d.program[pass].map((s) => esc(s.name)).join(' · ')}</span></button>

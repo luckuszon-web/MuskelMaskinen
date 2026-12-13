@@ -3,7 +3,7 @@ import { getData, update } from '../store.js';
 import { esc, icon, confirmSheet } from '../ui.js';
 import { fmt, fmtDate } from '../lib/format.js';
 import { personalRecords, hitTop } from '../lib/training.js';
-import { passName } from '../program.js';
+import { passName } from '../programs.js';
 
 export function render(root, id) {
   const d = getData();

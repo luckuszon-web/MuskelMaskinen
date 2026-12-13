@@ -10,6 +10,10 @@ import * as detail from './views/session-detail.js';
 import * as exercise from './views/exercise.js';
 import * as settings from './views/settings.js';
 import * as programEditor from './views/program-editor.js';
+import * as library from './views/library.js';
+import * as libraryDetail from './views/library-detail.js';
+import * as builder from './views/program-builder.js';
+import * as passPicker from './views/pass-picker.js';
 
 const routes = [
   [/^#\/?$/, home, 'home'],
@@ -19,11 +23,16 @@ const routes = [
   [/^#\/historik\/([^/]+)$/, detail, 'historik'],
   [/^#\/oevelse\/(.+)$/, exercise, 'historik'],
   [/^#\/indstillinger$/, settings, 'indstillinger'],
-  [/^#\/program\/([A-Z]+)$/, programEditor, 'indstillinger'],
+  [/^#\/program\/([A-Za-z0-9]+)$/, programEditor, 'indstillinger'],
+  [/^#\/bibliotek$/, library, 'bibliotek'],
+  [/^#\/bibliotek\/([a-z0-9]+)$/, libraryDetail, 'bibliotek'],
+  [/^#\/nyt-program$/, builder, null],
+  [/^#\/vaelg\/([A-Za-z0-9]+)$/, passPicker, null],
 ];
 
 const tabs = [
   ['home', '#/', 'Træn', icon.home],
+  ['bibliotek', '#/bibliotek', 'Øvelser', icon.dumbbell],
   ['vaegt', '#/vaegt', 'Vægt', icon.scale],
   ['historik', '#/historik', 'Historik', icon.list],
   ['indstillinger', '#/indstillinger', 'Indstillinger', icon.gear],

@@ -9,6 +9,7 @@ export function emptyData() {
     schema: SCHEMA,
     program: defaultProgram(),
     activeProgram: 'helkrop',
+    customPrograms: [],
     sessions: [],
     weights: [],
     goals: { kcal: 3000, protein: 145 },
@@ -23,6 +24,9 @@ export function normalize(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Filen er ikke en MuskelMaskinen-backup.');
   const base = emptyData();
   // Gamle data havde kun Pas A og B: de nye pas tilføjes, og egne ændringer bevares.
+  const custom = Array.isArray(d.customPrograms)
+    ? d.customPrograms.filter((p) => p && p.id && p.name && Array.isArray(p.passes) && p.passes.every((x) => x.key && Array.isArray(d.program?.[x.key])))
+    : [];
   const program = { ...base.program };
   if (d.program && typeof d.program === 'object') for (const [k, v] of Object.entries(d.program)) if (Array.isArray(v)) program[k] = v;
   return {
@@ -30,7 +34,8 @@ export function normalize(d) {
     ...d,
     schema: SCHEMA,
     program,
-    activeProgram: PROGRAMS.some((p) => p.id === d.activeProgram) ? d.activeProgram : 'helkrop',
+    customPrograms: custom,
+    activeProgram: [...PROGRAMS, ...custom].some((p) => p.id === d.activeProgram) ? d.activeProgram : 'helkrop',
     sessions: Array.isArray(d.sessions) ? d.sessions.filter((s) => s && s.id && s.date && Array.isArray(s.exercises)) : [],
     weights: Array.isArray(d.weights) ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number') : [],
     goals: { ...base.goals, ...(d.goals ?? {}) },

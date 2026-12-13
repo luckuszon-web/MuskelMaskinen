@@ -17,7 +17,7 @@ export function startSession(pass) {
 export function makeItem(sessions, slot, name = slot.name) {
   const s = { ...slot, name };
   return {
-    slotId: slot.id, name, alts: [slot.name, ...(slot.alts ?? [])].filter((n, i, a) => n !== name && a.indexOf(n) === i),
+    slotId: slot.id, lib: name === slot.name ? slot.lib ?? null : null, name, alts: [slot.name, ...(slot.alts ?? [])].filter((n, i, a) => n !== name && a.indexOf(n) === i),
     sets: s.sets, repMin: s.repMin, repMax: s.repMax, rest: s.rest, inc: s.inc,
     log: prefillSets(sessions, s), prog: progression(sessions, s),
   };

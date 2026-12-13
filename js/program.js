@@ -62,8 +62,3 @@ export function defaultProgram() {
     ],
   };
 }
-
-const PASSES = PROGRAMS.flatMap((p) => p.passes.map((x) => ({ ...x, program: p })));
-export const passInfo = (key) => PASSES.find((p) => p.key === key) ?? { key, name: `Pas ${key}`, program: PROGRAMS[0] };
-export const passName = (key) => passInfo(key).name;
-export const programById = (id) => PROGRAMS.find((p) => p.id === id) ?? PROGRAMS[0];

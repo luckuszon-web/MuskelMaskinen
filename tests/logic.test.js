@@ -132,3 +132,30 @@ test('version.json og js/version.js har samme versionsnummer', async () => {
   const json = JSON.parse(readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
   assert.equal(json.version, VERSION, 'Kør sh scripts/bump-version.sh');
 });
+
+test('øvelsesbiblioteket hænger sammen', async () => {
+  const { LIBRARY, libFind } = await import('../js/data/library.js');
+  const { MUSCLES, CATEGORIES } = await import('../js/data/muscles.js');
+  const { defaultProgram } = await import('../js/program.js');
+  const { existsSync } = await import('node:fs');
+  const ids = new Set();
+  for (const e of LIBRARY) {
+    assert.ok(!ids.has(e.id), `dobbelt id ${e.id}`); ids.add(e.id);
+    assert.ok(CATEGORIES.some((c) => c.id === e.cat), `${e.id}: kategori`);
+    for (const m of [...e.p, ...e.s]) assert.ok(MUSCLES[m], `${e.id}: ukendt muskel ${m}`);
+    assert.ok(e.p.length && e.d.length === 5 && e.desc && e.tips.length >= 2, `${e.id}: mangler data`);
+    for (const n of [1, 2]) assert.ok(existsSync(new URL(`../img/oevelser/${e.img}-${n}.svg`, import.meta.url)), `${e.id}: tegning`);
+  }
+  for (const s of Object.values(defaultProgram()).flat()) for (const n of [s.name, ...s.alts]) assert.ok(libFind(n), `${n} findes ikke i biblioteket`);
+  assert.equal(libFind('lat pulldown').id, 'pulldown');
+});
+
+test('egne programmer valideres ved indlæsning', async () => {
+  const { normalize } = await import('../js/store.js');
+  const ok = { id: 'c1', name: 'Mit', passes: [{ key: 'C1', name: 'Mit' }] };
+  const bad = { id: 'c2', name: 'Uden øvelser', passes: [{ key: 'C2', name: 'x' }] };
+  const d = normalize({ program: { C1: [{ id: 'x', name: 'Squat', sets: 3, repMin: 6, repMax: 10, rest: 120, inc: 5 }] }, customPrograms: [ok, bad], activeProgram: 'c1' });
+  assert.deepEqual(d.customPrograms.map((p) => p.id), ['c1']);
+  assert.equal(d.activeProgram, 'c1');
+  assert.ok(d.program.A.length && d.program.C1.length);
+});

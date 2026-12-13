@@ -5,9 +5,10 @@ import { fmt, fmtClock, parseNum } from '../lib/format.js';
 import { exerciseHistory, formatSets, hitTop, topKg } from '../lib/training.js';
 import { keepAwake, unlockAudio } from '../lib/device.js';
 import { startTimer, stopTimer, startRest } from './session-timer.js';
-import { openSwap, openFinish, openDiscard, openIllustration } from './session-sheets.js';
+import { openSwap, openFinish, openDiscard } from './session-sheets.js';
+import { openExerciseInfo } from './exercise-info.js';
 import { illustrationThumb } from '../lib/illustrations.js';
-import { passName } from '../program.js';
+import { passName } from '../programs.js';
 
 export function render(root) {
   const a = getData().active;
@@ -33,7 +34,7 @@ export function render(root) {
         <p class="muted">${it.sets} sæt · ${it.repMin} til ${it.repMax} reps · pause ${fmtClock(it.rest)}</p>
         <button class="btn small" data-act="swap">${icon.swap}<span>Byt øvelse</span></button>
       </div>
-      ${illustrationThumb(it.name)}
+      ${illustrationThumb(it.name, 'illu', it.lib)}
     </div>
     <p class="last">${last ? `Sidst: <strong>${esc(formatSets(last.sets))}</strong>` : 'Første gang. Find en vægt, du kan tage i intervallet.'}</p>
     ${badge(it)}
@@ -96,7 +97,7 @@ function onClick(e) {
   if (act === 'delset') return update((d) => { d.active.items[a.idx].log.pop(); });
   if (act === 'deload') return update((d) => { d.active.items[a.idx].log.forEach((s) => { if (!s.done) s.kg = it.prog.kg; }); d.active.items[a.idx].prog = null; });
   if (act === 'swap') return openSwap(a.idx);
-  if (act === 'illu') return openIllustration(it.name);
+  if (act === 'illu') return openExerciseInfo(it.name, it.lib);
   if (act === 'finish') return openFinish();
   if (act === 'discard') return openDiscard();
 }
