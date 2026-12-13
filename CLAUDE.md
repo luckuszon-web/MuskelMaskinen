@@ -25,3 +25,7 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   SE, iPhone 14 og computer). Kør `sh scripts/bump-version.sh` før commit (giver "Ny version klar"-bjælken).
   Nye JS-filer skal også i `SHELL` i `sw.js` (ellers virker de ikke offline). Ikoner: ret `icons/icon.svg`, kør `node scripts/icons.mjs`.
 - Lokalt i Claude-miljøet: `mkdir -p node_modules && ln -s /opt/node-tools/node_modules/playwright* node_modules/` i stedet for npm install.
+- **Tegninger:** `img/oevelser/<id>-1|2.svg` fra Everkinetic (CC BY-SA 4.0, kredit i Indstillinger og `img/oevelser/LICENS.md`).
+  Navn → tegning i `js/lib/illustrations.js` (regex, mest specifikke først). Ny tegning: hent SVG fra github.com/everkinetic/data
+  `dist/svg/`, fjern `<g fill="#FFF">`-gruppen, sæt stregfarven til `#d4d8df`, og tilføj filerne i `SHELL` i `sw.js`.
+  Brug IKKE billeder fra free-exercise-db: de har ingen afklaret ophavsret.
