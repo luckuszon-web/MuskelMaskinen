@@ -2,6 +2,7 @@
 import { getData, update, updateQuiet, uid } from '../store.js';
 import { esc, icon, confirmSheet } from '../ui.js';
 import { fmt, parseNum } from '../lib/format.js';
+import { passName } from '../program.js';
 
 const FIELDS = [
   ['sets', 'Sæt', 1, 10],
@@ -13,8 +14,9 @@ const FIELDS = [
 
 export function render(root, pass) {
   const list = getData().program[pass];
+  if (!list) { location.hash = '#/indstillinger'; return; }
   root.innerHTML = `
-  <div class="row gap"><a class="btn icon ghost" href="#/indstillinger" aria-label="Tilbage">${icon.left}</a><h1 class="grow">Pas ${pass}</h1></div>
+  <div class="row gap"><a class="btn icon ghost" href="#/indstillinger" aria-label="Tilbage">${icon.left}</a><h1 class="grow">${esc(passName(pass))}</h1></div>
   <p class="muted small" style="margin:8px 0 14px">Ændringer gemmes med det samme. "Spring" er hvor meget vægten sættes op.</p>
   <div class="stack">
     ${list.map((s, i) => `

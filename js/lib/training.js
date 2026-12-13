@@ -6,9 +6,10 @@ export const doneSets = (ex) => (ex?.sets ?? []).filter((s) => s.done !== false 
 const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 export const sortedSessions = (sessions) => [...sessions].sort(byDate);
 
-export function nextPass(sessions) {
-  const last = sortedSessions(sessions).at(-1);
-  return last?.pass === 'A' ? 'B' : 'A';
+/** Næste pas i programmet: det efter det senest gennemførte pas fra samme program. */
+export function nextPass(sessions, keys = ['A', 'B']) {
+  const last = sortedSessions(sessions).filter((s) => keys.includes(s.pass)).at(-1);
+  return last ? keys[(keys.indexOf(last.pass) + 1) % keys.length] : keys[0];
 }
 
 /** Alle gennemførte forekomster af en øvelse (efter navn), ældste først. */

@@ -7,6 +7,7 @@ import { keepAwake, unlockAudio } from '../lib/device.js';
 import { startTimer, stopTimer, startRest } from './session-timer.js';
 import { openSwap, openFinish, openDiscard, openIllustration } from './session-sheets.js';
 import { illustrationThumb } from '../lib/illustrations.js';
+import { passName } from '../program.js';
 
 export function render(root) {
   const a = getData().active;
@@ -20,7 +21,7 @@ export function render(root) {
   root.innerHTML = `
   <header class="s-top">
     <button class="btn icon ghost" data-act="discard" aria-label="Afbryd pas">${icon.x}</button>
-    <div class="grow center"><strong>Pas ${a.pass}</strong><div class="muted small">Øvelse ${a.idx + 1} af ${a.items.length}</div></div>
+    <div class="grow center"><strong>${esc(passName(a.pass))}</strong><div class="muted small">Øvelse ${a.idx + 1} af ${a.items.length}</div></div>
     <button class="btn small" data-act="finish">Afslut</button>
   </header>
   <div class="s-dots">${a.items.map((x, i) => `<button data-act="goto" data-i="${i}" aria-label="${esc(x.name)}"

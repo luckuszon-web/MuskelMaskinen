@@ -3,6 +3,7 @@ import { getData, update } from '../store.js';
 import { esc, icon, confirmSheet } from '../ui.js';
 import { fmt, fmtDate } from '../lib/format.js';
 import { personalRecords, hitTop } from '../lib/training.js';
+import { passName } from '../program.js';
 
 export function render(root, id) {
   const d = getData();
@@ -10,12 +11,12 @@ export function render(root, id) {
   if (!s) { location.hash = '#/historik'; return; }
   const prs = personalRecords(d.sessions).get(id) ?? [];
   const fresh = sessionStorage.getItem('mm-just-finished') === id;
-  const slots = [...d.program.A, ...d.program.B];
+  const slots = Object.values(d.program).flat();
   const incFor = (e) => (slots.find((x) => x.id === e.slotId) ?? slots.find((x) => x.name === e.name))?.inc ?? 2.5;
 
   root.innerHTML = `
   <div class="row gap"><a class="btn icon ghost" href="#/historik" aria-label="Tilbage">${icon.left}</a>
-    <div class="grow"><h1>${fresh ? 'Godt gået' : `Pas ${s.pass}`}</h1><p class="muted">${fresh ? `Pas ${s.pass} · ` : ''}${esc(fmtDate(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div></div>
+    <div class="grow"><h1>${fresh ? 'Godt gået' : esc(passName(s.pass))}</h1><p class="muted">${fresh ? `${esc(passName(s.pass))} · ` : ''}${esc(fmtDate(s.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div></div>
   <div class="stack" style="margin-top:14px">
     ${prs.length ? `<div class="card stack"><h3>🏆 Nye rekorder</h3>${prs.map((p) => `<p>${esc(p.name)}: <strong>${fmt(p.kg)} kg × ${p.reps}</strong> <span class="muted small">(1RM ca. ${fmt(Math.round(p.e1rm * 2) / 2)} kg)</span></p>`).join('')}</div>` : ''}
     ${s.exercises.map((e) => {

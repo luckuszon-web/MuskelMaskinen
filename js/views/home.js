@@ -5,12 +5,15 @@ import { fmt, fmt1, fmtSigned, todayKey, dayNum } from '../lib/format.js';
 import { nextPass, sessionsThisWeek, progression } from '../lib/training.js';
 import { avg7, weeklyChange } from '../lib/bodyweight.js';
 import { startSession } from '../actions.js';
+import { programById, passName } from '../program.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
 
 export function render(root) {
   const d = getData();
-  const pass = nextPass(d.sessions);
-  const other = pass === 'A' ? 'B' : 'A';
+  const prog = programById(d.activeProgram);
+  const keys = prog.passes.map((p) => p.key);
+  const pass = nextPass(d.sessions, keys);
+  const others = keys.filter((k) => k !== pass);
   const week = sessionsThisWeek(d.sessions);
   const today = dayNum(todayKey());
   const avg = avg7(d.weights, today);
@@ -22,11 +25,11 @@ export function render(root) {
   <div class="brand"><img src="icons/icon.svg" alt="">MuskelMaskinen</div>
   <div class="stack">
     ${d.active
-      ? `<a class="btn-hero" href="#/pas"><strong>Fortsæt Pas ${d.active.pass}</strong><span>Øvelse ${d.active.idx + 1} af ${d.active.items.length}</span></a>`
-      : `<button class="btn-hero" data-act="start" data-p="${pass}"><strong>Start Pas ${pass}</strong>
+      ? `<a class="btn-hero" href="#/pas"><strong>Fortsæt ${esc(passName(d.active.pass))}</strong><span>Øvelse ${d.active.idx + 1} af ${d.active.items.length}</span></a>`
+      : `<button class="btn-hero" data-act="start" data-p="${pass}"><strong>Start ${esc(passName(pass))}</strong>
           <span>${d.program[pass].map((s) => esc(s.name)).join(' · ')}</span></button>
-        <div class="row between"><span class="muted small">${d.sessions.length ? `Sidste pas var ${pass === 'A' ? 'B' : 'A'}` : 'Første pas'}</span>
-          <button class="linkbtn" data-act="start" data-p="${other}">Tag Pas ${other} i stedet</button></div>`}
+        <div class="row between gap"><a class="linkbtn" href="#/indstillinger">${esc(prog.name)}</a>
+          <span>${others.map((k) => `<button class="linkbtn" data-act="start" data-p="${k}">Tag ${esc(passName(k))} i stedet</button>`).join('')}</span></div>`}
     ${!d.active && ups.length ? `<div class="chips">${ups.map((x) => `<span class="badge">${icon.up} ${esc(x.s.name)} ${fmt(x.p.kg)} kg</span>`).join('')}</div>` : ''}
 
     <div class="card row gap">

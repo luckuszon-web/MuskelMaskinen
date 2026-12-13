@@ -1,5 +1,5 @@
 // Al data ligger lokalt i browseren (localStorage). Én nøgle, ét JSON-objekt, nemt at tage backup af.
-import { defaultProgram } from './program.js';
+import { defaultProgram, PROGRAMS } from './program.js';
 
 const KEY = 'muskelmaskinen:v1';
 export const SCHEMA = 1;
@@ -8,6 +8,7 @@ export function emptyData() {
   return {
     schema: SCHEMA,
     program: defaultProgram(),
+    activeProgram: 'helkrop',
     sessions: [],
     weights: [],
     goals: { kcal: 3000, protein: 145 },
@@ -21,12 +22,15 @@ export function emptyData() {
 export function normalize(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Filen er ikke en MuskelMaskinen-backup.');
   const base = emptyData();
-  const okProgram = d.program && Array.isArray(d.program.A) && Array.isArray(d.program.B);
+  // Gamle data havde kun Pas A og B: de nye pas tilføjes, og egne ændringer bevares.
+  const program = { ...base.program };
+  if (d.program && typeof d.program === 'object') for (const [k, v] of Object.entries(d.program)) if (Array.isArray(v)) program[k] = v;
   return {
     ...base,
     ...d,
     schema: SCHEMA,
-    program: okProgram ? d.program : base.program,
+    program,
+    activeProgram: PROGRAMS.some((p) => p.id === d.activeProgram) ? d.activeProgram : 'helkrop',
     sessions: Array.isArray(d.sessions) ? d.sessions.filter((s) => s && s.id && s.date && Array.isArray(s.exercises)) : [],
     weights: Array.isArray(d.weights) ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number') : [],
     goals: { ...base.goals, ...(d.goals ?? {}) },

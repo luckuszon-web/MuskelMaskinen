@@ -17,6 +17,9 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   - `js/actions.js` start/afslut pas, log vægt. `js/views/*` én fil pr. skærm, hver under 200 linjer.
   - Et aktivt pas (`data.active`) er en kopi af programmet; pausetimerens sluttid gemmes i det, så intet går tabt ved genindlæsning.
   - "Sidst"-værdier og progression slås op på øvelsens **navn** (så Pull-ups og Pull-downs har hver sin historik).
+- **Programmer:** `PROGRAMS` i `js/program.js` (Helkrop A/B, Upper/Lower UP/LO, Push/Pull PU/PL). Øvelser pr. pas i
+  `data.program[nøgle]`, valgt program i `data.activeProgram`. Næste pas = det efter seneste pas fra samme program.
+  `normalize()` tilføjer manglende pas til gamle data uden at røre egne ændringer.
 - **Regler i domænet:** Op i vægt når alle planlagte sæt rammer toppen af intervallet (+`inc` kg pr. øvelse: 5 underkrop,
   2,5 overkrop, 1 sidehævninger/curls). Ned 10 % (afrundet til 2,5 eller 1 kg) når et sæt er under bunden to pas i træk.
   Kalorier: +200 hvis 7-dages snit ikke er steget på 14 dage, −200 hvis over 0,75 kg/uge to uger i træk. Accept giver 14 dages ro, "Ikke nu" 7 dage.

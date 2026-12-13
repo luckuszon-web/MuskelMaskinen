@@ -2,6 +2,9 @@
 // de mest specifikke mønstre står først. Tegninger: Everkinetic, CC BY-SA 4.0 (se img/oevelser/LICENS.md).
 const RULES = [
   [/bulgarsk|split ?squat|udfald|lunge/, '0129'],
+  [/siddende bencurl|seated leg curl/, '0119'],
+  [/bencurl|leg ?curl|hamstring ?curl/, '0117'],
+  [/skråbænk|incline/, '0061'],
   [/front ?squat/, '0138'],
   [/squat|knæbøj/, '0122'],
   [/bænkpres|bench/, '0042'],

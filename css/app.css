@@ -206,3 +206,12 @@ body.in-session .view { padding-bottom: calc(180px + var(--safe-b)); }
 .illu-large img { width: 100%; max-height: 300px; object-fit: contain; }
 .illu-large figcaption { font-size: 13px; color: var(--muted); }
 .sheet > .btn { display: flex; width: 100%; }
+
+/* Programvalg */
+.prog { padding-top: 6px; }
+.prog.on { border-color: var(--accent); }
+.prog-pick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; background: none; border: 0; text-align: left; cursor: pointer; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.radio { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); }
+.prog.on .radio { border: 7px solid var(--accent); }
+.pass-tag { font-size: 15px; }
+.linkbtn { display: inline-flex; align-items: center; }

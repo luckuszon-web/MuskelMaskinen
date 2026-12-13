@@ -15,6 +15,13 @@ test('næste pas skifter mellem A og B', () => {
   assert.equal(nextPass([sess('2', '2026-12-03', 'B', 'Dødløft', [[80, 5]]), sess('1', '2026-12-01', 'A', 'Squat', [[60, 8]])]), 'A');
 });
 
+test('næste pas følger det valgte program', () => {
+  const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 8]]), sess('2', '2026-12-03', 'UP', 'Bænkpres', [[60, 8]])];
+  assert.equal(nextPass(s, ['UP', 'LO']), 'LO');
+  assert.equal(nextPass(s, ['PU', 'PL']), 'PU');
+  assert.equal(nextPass(s, ['A', 'B']), 'B');
+});
+
 test('sæt vægten op når alle sæt rammer toppen', () => {
   const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 10], [60, 10], [60, 10]])];
   assert.deepEqual(progression(s, squat), { type: 'up', from: 60, kg: 65 });
@@ -95,7 +102,7 @@ test('alle øvelser i standardprogrammet har en tegning, og filerne findes', asy
   const { defaultProgram } = await import('../js/program.js');
   const { existsSync } = await import('node:fs');
   const p = defaultProgram();
-  for (const s of [...p.A, ...p.B]) {
+  for (const s of Object.values(p).flat()) {
     for (const name of [s.name, ...s.alts]) {
       const imgs = illustrationFor(name);
       assert.ok(imgs, `mangler tegning: ${name}`);
@@ -105,4 +112,16 @@ test('alle øvelser i standardprogrammet har en tegning, og filerne findes', asy
   assert.equal(illustrationFor('Bulgarsk split squat')[0], 'img/oevelser/0129-1.svg');
   assert.equal(illustrationFor('Rumænsk dødløft')[0], 'img/oevelser/0118-1.svg');
   assert.equal(illustrationFor('Yoga'), null);
+});
+
+test('gamle data med kun Pas A og B får de nye programmer og beholder egne ændringer', async () => {
+  const { normalize } = await import('../js/store.js');
+  const { defaultProgram, PROGRAMS } = await import('../js/program.js');
+  const old = { program: { A: [{ id: 'x', name: 'Frontsquat', sets: 3, repMin: 5, repMax: 8, rest: 120, inc: 5, alts: [] }], B: defaultProgram().B }, sessions: [], weights: [] };
+  const d = normalize(old);
+  assert.equal(d.program.A[0].name, 'Frontsquat');
+  assert.equal(d.activeProgram, 'helkrop');
+  for (const p of PROGRAMS) for (const x of p.passes) assert.ok(d.program[x.key]?.length, x.key);
+  assert.equal(normalize({ ...old, activeProgram: 'pp' }).activeProgram, 'pp');
+  assert.equal(normalize({ ...old, activeProgram: 'findes-ikke' }).activeProgram, 'helkrop');
 });

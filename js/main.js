@@ -18,7 +18,7 @@ const routes = [
   [/^#\/historik\/([^/]+)$/, detail, 'historik'],
   [/^#\/oevelse\/(.+)$/, exercise, 'historik'],
   [/^#\/indstillinger$/, settings, 'indstillinger'],
-  [/^#\/program\/(A|B)$/, programEditor, 'indstillinger'],
+  [/^#\/program\/([A-Z]+)$/, programEditor, 'indstillinger'],
 ];
 
 const tabs = [

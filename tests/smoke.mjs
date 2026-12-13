@@ -66,6 +66,19 @@ for (const [tag, dev] of sizes) {
     await page.locator('h1').first().waitFor();
     await check(page, name, tag);
   }
+  // Skift til Upper / Lower og se, at forsiden foreslår Upper.
+  await page.goto(base + '#/indstillinger');
+  await page.locator('[data-prog="ul"]').click();
+  await check(page, 'programmer', tag);
+  await page.goto(base + '#/');
+  await page.getByText('Start Upper').waitFor();
+  await page.locator('.btn-hero').click();
+  await page.getByText('Bænkpres').first().waitFor();
+  await page.locator('[data-act="discard"]').click();
+  await page.locator('.sheet [data-act="yes"]').click();
+  await page.goto(base + '#/program/PL');
+  await page.locator('h1', { hasText: 'Pull' }).waitFor();
+
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
   await page.locator('#w-kg').fill('75,4');

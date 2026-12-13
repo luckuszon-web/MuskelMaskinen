@@ -2,16 +2,21 @@
 import { getData, update, replaceAll, emptyData } from '../store.js';
 import { esc, icon, toast, confirmSheet } from '../ui.js';
 import { fmtDate, todayKey } from '../lib/format.js';
+import { PROGRAMS } from '../program.js';
 
 export function render(root) {
   const d = getData();
   root.innerHTML = `
   <h1>Indstillinger</h1>
   <div class="stack" style="margin-top:14px">
-    <div class="card"><h3>Program</h3><ul class="list">
-      ${['A', 'B'].map((p) => `<li><a href="#/program/${p}"><span class="pass-tag">${p}</span>
-        <span class="grow"><strong>Pas ${p}</strong><br><span class="muted small">${d.program[p].map((s) => esc(s.name)).join(', ')}</span></span>${icon.right}</a></li>`).join('')}
-    </ul></div>
+    <h2>Program</h2>
+    ${PROGRAMS.map((p) => `<div class="card prog ${p.id === d.activeProgram ? 'on' : ''}">
+      <button class="prog-pick" data-prog="${p.id}" aria-pressed="${p.id === d.activeProgram}">
+        <span class="radio"></span><span class="grow"><strong>${esc(p.name)}</strong><br><span class="muted small">${esc(p.note)}</span></span>
+        ${p.id === d.activeProgram ? '<span class="badge">Aktivt</span>' : ''}</button>
+      <ul class="list">${p.passes.map((x) => `<li><a href="#/program/${x.key}"><span class="pass-tag">${x.key}</span>
+        <span class="grow"><strong>${esc(x.name)}</strong><br><span class="muted small">${d.program[x.key].map((s) => esc(s.name)).join(', ')}</span></span>${icon.right}</a></li>`).join('')}</ul>
+    </div>`).join('')}
     <div class="card stack">
       <h3>Backup</h3>
       <p class="muted small">Alt ligger kun på denne telefon. Tag en backup en gang imellem.
@@ -29,6 +34,11 @@ export function render(root) {
   </div>`;
 
   root.onclick = async (e) => {
+    const pick = e.target.closest('[data-prog]');
+    if (pick) {
+      update((x) => { x.activeProgram = pick.dataset.prog; });
+      return toast(`${PROGRAMS.find((p) => p.id === pick.dataset.prog).name} er valgt`);
+    }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'export') exportData();
     if (act === 'import') root.querySelector('#import-file').click();
