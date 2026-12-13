@@ -9,6 +9,8 @@ import { startSession } from '../actions.js';
 import { programById, passName, allPrograms, FREE } from '../programs.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
 import { exportData } from './settings.js';
+import { weekBlock } from '../lib/session-blocks.js';
+import { weekExercises } from '../lib/workout-stats.js';
 
 // Data ligger kun i browseren. Mind om backup, når der er noget at miste, og den sidste er over 14 dage gammel.
 function backupCard(d, today) {
@@ -85,6 +87,7 @@ export function render(root) {
 
     ${ups.length ? `<div class="card stack"><div class="row gap"><span class="icon-tile">${icon.up}</span><div><h3>Klar til mere vægt</h3><div class="small muted">Du ramte toppen sidste gang</div></div></div>
       <div class="up-list">${ups.map((x) => `<div class="up-item"><span class="grow">${esc(x.s.name)}</span><span class="pill good num">${fmt(x.p.kg)} kg</span></div>`).join('')}</div></div>` : ''}
+    ${weekBlock(weekExercises(d.sessions, todayKey()))}
     ${backupCard(d, today)}
     ${adviceCard()}
     <a class="card link goal-row" href="#/vaegt">

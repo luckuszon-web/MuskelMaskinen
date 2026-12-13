@@ -1,7 +1,7 @@
 // Fælles byggeklodser til Overblik i træningsvinduet og opsummeringen af et gemt pas.
 import { esc, icon } from '../ui.js';
 import { fmt, fmtDate } from './format.js';
-import { muscleSets, pctChange } from './workout-stats.js';
+import { muscleSets, pctChange, weekLevel } from './workout-stats.js';
 import { libFor } from '../data/library.js';
 import { MUSCLES } from '../data/muscles.js';
 import { bodyMap } from './bodymap.js';
@@ -47,4 +47,15 @@ export function prBlock(prs) {
   if (!prs.length) return '';
   return `<div class="card stack"><div class="row gap"><span class="icon-tile">${icon.trophy}</span><h3>Nye rekorder</h3></div>
     ${prs.map((p) => `<p>${esc(p.name)}: <strong class="num">${fmt(p.kg)} kg × ${p.reps}</strong></p>`).join('')}</div>`;
+}
+
+/** Ugens sæt pr. muskelgruppe. exercises: [{ name, lib, sets }]. Tomt, hvis ugen er tom. */
+export function weekBlock(exercises, title = 'Ugens sæt pr. muskel') {
+  const m = muscleSets(exercises.map((e) => ({ lib: libFor(e), sets: e.sets })));
+  if (!Object.values(m).some((v) => v > 0)) return '';
+  const keys = Object.keys(MUSCLES).sort((a, b) => (m[b] ?? 0) - (m[a] ?? 0));
+  const list = (ks) => `<ul class="wk-list">${ks.map((k) => `<li class="wk ${weekLevel(m[k] ?? 0)}"><span>${MUSCLES[k].name}</span><b class="num">${fmt(m[k] ?? 0)}</b></li>`).join('')}</ul>`;
+  return `<div class="card stack week-block"><h3>${title}</h3>
+    ${list(keys.slice(0, 6))}<details class="wk-more"><summary>Vis alle muskler</summary>${list(keys.slice(6))}</details>
+    <p class="muted small"><i class="wk-dot ok"></i> Grøn: 10 til 20 sæt om ugen. <i class="wk-dot hi"></i> Gul: over 20.</p></div>`;
 }

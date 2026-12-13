@@ -1,7 +1,8 @@
 // Indstillinger: programmet, backup (eksport/import som JSON) og nulstilling.
 import { getData, update, updateQuiet, replaceAll, emptyData } from '../store.js';
 import { esc, icon, toast, confirmSheet } from '../ui.js';
-import { fmtDate, todayKey, fmtClock } from '../lib/format.js';
+import { fmtDate, todayKey, fmtClock, fmt, parseNum } from '../lib/format.js';
+import { ALL_PLATES } from '../lib/barbell.js';
 import { programsHtml, programsClick } from './settings-programs.js';
 import { VERSION } from '../version.js';
 import { hardRefresh } from '../update.js';
@@ -18,6 +19,12 @@ export function render(root) {
       <div class="row gap">${d.timers.map((t, i) => `<div class="field grow"><label for="tm${i}">Timer ${i + 1}</label>
         <input id="tm${i}" class="input num" inputmode="numeric" data-timer-set="${i}" value="${fmtClock(t)}"></div>`).join('')}</div>
       <label class="row gap check-row"><input type="checkbox" data-autorest ${d.autoRest ? 'checked' : ''}> Start pause automatisk ved ✓</label>
+    </div>
+    <div class="card stack">
+      <h3>Stang og skiver</h3>
+      <div class="field"><label for="bar-kg">Stangens vægt (kg)</label><input id="bar-kg" class="input num" inputmode="decimal" data-bar value="${fmt(d.bar)}"></div>
+      <div class="lbl">Skiver du har (tryk for at slå til og fra)</div>
+      <div class="plate-chips">${ALL_PLATES.map((p) => `<button class="btn small ${d.plates.includes(p) ? 'primary' : ''}" data-plate="${p}" aria-pressed="${d.plates.includes(p)}">${fmt(p)}</button>`).join('')}</div>
     </div>
     <div class="card stack">
       <h3>Backup</h3>
@@ -42,6 +49,11 @@ export function render(root) {
 
   root.onclick = async (e) => {
     if (await programsClick(e)) return;
+    const pl = e.target.closest('[data-plate]');
+    if (pl) {
+      const p = Number(pl.dataset.plate);
+      return update((x) => { x.plates = x.plates.includes(p) ? x.plates.filter((q) => q !== p) : [...x.plates, p].sort((a, b) => b - a); });
+    }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'hard') return hardRefresh();
     if (act === 'export') exportData();
@@ -55,6 +67,12 @@ export function render(root) {
     const t = e.target;
     if (t.id === 'import-file' && t.files[0]) return importData(t.files[0]);
     if (t.dataset.autorest != null) return updateQuiet((d) => { d.autoRest = t.checked; });
+    if (t.dataset.bar != null) {
+      const v = parseNum(t.value);
+      if (v == null || v < 0 || v > 50) { toast('Skriv stangens vægt i kg'); return; }
+      updateQuiet((d) => { d.bar = v; });
+      toast(`Stang: ${fmt(v)} kg`);
+    }
     if (t.dataset.timerSet != null) {
       const sec = parseClock(t.value);
       if (!sec) { toast('Skriv tiden som 1:30'); return; }

@@ -242,3 +242,41 @@ test('gem som program: ét pas med øvelserne og antal sæt', async () => {
   assert.deepEqual([slots[1].lib, slots[1].sets, slots[1].repMin, slots[1].repMax], [null, 1, 10, 15]);
   assert.ok(program.id.startsWith('c') && key.startsWith('C'));
 });
+
+test('opvarmning: 50/70/85 % rundet til 2,5 kg, tæller ikke med', async () => {
+  const { warmupSets } = await import('../js/lib/barbell.js');
+  const { countedSets, totals } = await import('../js/lib/workout-stats.js');
+  const { doneSets } = await import('../js/lib/training.js');
+  const w = warmupSets(100);
+  assert.deepEqual(w.map((s) => [s.kg, s.reps, s.w]), [[50, 8, true], [70, 5, true], [85, 3, true]]);
+  assert.deepEqual(warmupSets(61).map((s) => s.kg), [30, 42.5, 52.5]);
+  assert.deepEqual(warmupSets(30, 20).map((s) => s.kg), [20, 20, 25]);
+  const it = { log: [...w.map((s) => ({ ...s, done: true })), { kg: 100, reps: 5, done: true }] };
+  assert.equal(countedSets(it).length, 1);
+  assert.equal(totals({ items: [it] }).volume, 500);
+  assert.equal(doneSets({ sets: [{ kg: 50, reps: 8, w: true }, { kg: 100, reps: 5 }] }).length, 1);
+});
+
+test('skiveregner: skiver pr. side med de skiver, man har', async () => {
+  const { platesFor } = await import('../js/lib/barbell.js');
+  assert.deepEqual(platesFor(100), { perSide: [25, 15], rest: 0, under: false });
+  assert.deepEqual(platesFor(62.5).perSide, [20, 1.25]);
+  assert.deepEqual(platesFor(20).perSide, []);
+  assert.equal(platesFor(15).under, true);
+  const r = platesFor(102.5, 20, [20, 10, 5]);
+  assert.deepEqual(r.perSide, [20, 20]);
+  assert.equal(r.rest, 1.25);
+});
+
+test('ugens sæt pr. muskel: kun denne uge, opvarmning tæller ikke', async () => {
+  const { weekExercises, muscleSets, weekLevel } = await import('../js/lib/workout-stats.js');
+  const s = [
+    { date: '2026-12-07', exercises: [{ name: 'Squat', sets: [{ kg: 60, reps: 8 }, { kg: 30, reps: 8, w: true }] }] },
+    { date: '2026-12-06', exercises: [{ name: 'Squat', sets: [{ kg: 60, reps: 8 }] }] },
+    { date: '2026-12-13', exercises: [{ name: 'Bænkpres', sets: [{ kg: 60, reps: 8 }, { kg: 60, reps: 8 }] }] },
+  ];
+  const ex = weekExercises(s, '2026-12-13', [{ name: 'Dips', sets: 1 }]);
+  assert.deepEqual(ex.map((e) => [e.name, e.sets]), [['Squat', 1], ['Bænkpres', 2], ['Dips', 1]]);
+  assert.equal(muscleSets([{ lib: { p: ['forlaar'], s: [] }, sets: ex[0].sets }]).forlaar, 1);
+  assert.deepEqual([weekLevel(4), weekLevel(10), weekLevel(20), weekLevel(20.5)], ['lo', 'ok', 'ok', 'hi']);
+});

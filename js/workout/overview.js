@@ -1,9 +1,10 @@
 // Overblik-fanen i træningsvinduet: tal for passet indtil nu, sammenligning, rekorder, volumen og muskler.
 import { getData } from '../store.js';
-import { totals, countedSets, volumeOf, etaSeconds, sessionTotals, previousSame, livePRs } from '../lib/workout-stats.js';
+import { totals, countedSets, volumeOf, etaSeconds, sessionTotals, previousSame, livePRs, weekExercises } from '../lib/workout-stats.js';
+import { todayKey } from '../lib/format.js';
 import { bestSet } from '../lib/training.js';
 import { FREE } from '../programs.js';
-import { tile, kgTxt, volumeBars, muscleBlock, compareBlock, prBlock } from '../lib/session-blocks.js';
+import { tile, kgTxt, volumeBars, muscleBlock, compareBlock, prBlock, weekBlock } from '../lib/session-blocks.js';
 
 export function overviewHtml(a) {
   const d = getData();
@@ -21,5 +22,6 @@ export function overviewHtml(a) {
     ${prBlock(livePRs(a.items, (n) => bestSet(d.sessions, n)))}
     ${volumeBars(rows)}
     ${muscleBlock(rows.filter((r) => r.sets))}
+    ${weekBlock(weekExercises(d.sessions, todayKey(), rows.filter((r) => r.sets)), 'Ugens sæt pr. muskel, med i dag')}
   </div>`;
 }

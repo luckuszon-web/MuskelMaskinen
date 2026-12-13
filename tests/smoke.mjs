@@ -76,6 +76,20 @@ for (const [tag, dev] of sizes) {
   await page.locator('.bubble').click();
   await page.locator('.bubble-menu [data-b="stop"]').click();
   await page.locator('.bubble').waitFor({ state: 'hidden' });
+  // Opvarmning: tre sæt før arbejdssættene; et taget opvarmningssæt starter ikke pausen og tæller ikke.
+  await page.locator('.wo-card.open [data-act="warm"]').click();
+  if (await page.locator('.wo-card.open .wset.warm').count() !== 3) errors.push(`${tag}: forventede 3 opvarmningssæt`);
+  await page.locator('.wo-card.open .wset.warm [data-act="check"]').first().click();
+  await page.waitForTimeout(300);
+  if (await page.locator('.bubble').isVisible()) errors.push(`${tag}: opvarmningssæt startede pausen`);
+  await page.locator('.wo-card.open [data-status]', { hasText: '1 af 3' }).waitFor();
+  await check(page, 'opvarmning', tag);
+  // Skiveregner på en stangøvelse.
+  await page.locator('.wo-card.open [data-act="plates"]').click();
+  await page.locator('.sheet .plates-viz .plate').first().waitFor();
+  await page.locator('.sheet', { hasText: 'Pr. side' }).waitFor();
+  await check(page, 'skiver', tag);
+  await page.locator('.sheet [data-act="close"]').click();
   // Overblik: tal, sammenligning, volumen og muskler.
   await page.locator('.wo [data-tab="ov"]').click();
   await page.getByText('Volumen pr. øvelse').waitFor();
@@ -101,6 +115,7 @@ for (const [tag, dev] of sizes) {
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();
   await page.getByText('Muskler i dag').waitFor();
+  if (await page.getByText('42,5 × 8').count()) errors.push(`${tag}: opvarmningssæt kom med i historikken`);
   await check(page, 'afsluttet', tag);
 
   for (const [hash, name] of [['#/vaegt', 'vaegt'], ['#/historik', 'historik'], ['#/oevelse/Squat', 'oevelse'], ['#/indstillinger', 'indstillinger'], ['#/program/A', 'program']]) {
@@ -191,6 +206,20 @@ for (const [tag, dev] of sizes) {
   await check(page, 'tilfoej', tag);
   await page.locator('.sheet [data-act="addsel"]').click();
   await page.locator('.wo-card').nth(1).waitFor();
+  // Supersæt: squat og bænkpres skiftes; pausen starter først efter begge.
+  await page.locator('.wo-card[data-i="0"] [data-act="more"]').click();
+  await page.locator('.sheet [data-act="ss"]').click();
+  await page.locator('.wo-card.ss').nth(1).waitFor();
+  await page.locator('.wo-card[data-i="0"].open [data-act="check"]').first().click();
+  await page.locator('.wo-card[data-i="1"].open').waitFor();
+  await page.waitForTimeout(300);
+  if (await page.locator('.bubble').isVisible()) errors.push(`${tag}: pausen startede midt i supersættet`);
+  await check(page, 'supersaet', tag);
+  await page.locator('.wo-card[data-i="1"].open [data-act="check"]').first().click();
+  await page.locator('.bubble:not([hidden])').waitFor();
+  await page.locator('.wo-card[data-i="0"].open').waitFor();
+  await page.locator('.bubble').click();
+  await page.locator('.bubble-menu [data-b="stop"]').click();
   // Vælgeren kan altid lukkes.
   await page.locator('.wo-addmore').click();
   await page.locator('.sheet [data-act="close"]').click();
@@ -203,13 +232,13 @@ for (const [tag, dev] of sizes) {
   await page.locator('.wo-card.open input[data-f="reps"]').first().fill('15');
   // Tilbage til en tidligere øvelse, og ud i appen med bundmenuen, mens passet kører.
   await page.locator('.wo-card[data-i="0"] [data-act="toggle"]').click();
-  await page.locator('.wo-card[data-i="0"].open [data-act="check"]').first().click();
+  await page.locator('.wo-card[data-i="0"].open [data-act="check"]').nth(1).click();
   await page.locator('#nav a[href="#/historik"]').click();
   await page.locator('.wo-mini').waitFor();
   await check(page, 'igang-fane', tag);
   await page.locator('.wo-mini').click();
   await page.locator('.wo [data-act="finish"]').click();
-  await page.getByText('2 af').first().waitFor();
+  await page.getByText('4 af').first().waitFor();
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();
   // Gem den frie træning som program og gør det aktivt.
@@ -219,8 +248,8 @@ for (const [tag, dev] of sizes) {
   await page.locator('.sheet [data-act="yes"]').click();
   await page.getByText('Mit kettlebellpas er valgt').waitFor();
   await page.locator('[data-act="edit"]').click();
-  await page.locator('[data-f="reps"][data-e="1"]').first().fill('20');
-  await page.locator('[data-f="reps"][data-e="1"]').first().dispatchEvent('change');
+  await page.locator('[data-f="reps"][data-e="2"]').first().fill('20');
+  await page.locator('[data-f="reps"][data-e="2"]').first().dispatchEvent('change');
   await check(page, 'ret-pas', tag);
   await page.locator('[data-act="edit"]').click();
   await page.getByText('16 × 20').waitFor();
@@ -244,11 +273,15 @@ for (const [tag, dev] of sizes) {
   if (await page.locator('.ex-note textarea').inputValue() !== 'Stang i hak 5') errors.push(`${tag}: noten blev ikke gemt`);
   await page.goto(base + '#/');
   await page.getByText('Mit kettlebellpas').first().waitFor();
+  await page.getByText('Ugens sæt pr. muskel').waitFor();
   await check(page, 'eget-program', tag);
   await page.locator('[data-act="editprog"]').click();
   await page.locator('.sheet a[href^="#/program/"]').first().click();
   await page.getByText('Vælg øvelser fra biblioteket').waitFor();
 
+  await page.goto(base + '#/indstillinger');
+  await page.locator('[data-plate="25"][aria-pressed="true"]').click();
+  await page.locator('[data-plate="25"][aria-pressed="false"]').waitFor();
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
   await page.locator('#w-kg').fill('75,3');

@@ -31,6 +31,11 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   med sidste samme pas (`previousSame`, ikke for `FRI`), rekorder (`livePRs`), volumen pr. øvelse og muskelsæt med kropskort.
   "Gem som program" (`lib/program-from-session.js`): ét pas med øvelserne og antal sæt; spørger om det skal være aktivt.
   Noten vises også på øvelsens fremgangsside (`exercise.js`).
+  Fase 3: `tools.js` i kortet: Opvarmning (3 sæt `w` på 50/70/85 % af arbejdsvægten, rundet til 2,5 kg; tager ingen pause) og
+  Skiver (kun `eq: 'Stang'`; stang `data.bar` og skiver `data.plates` under Indstillinger). Rene funktioner i `js/lib/barbell.js`.
+  Ugens sæt pr. muskel (`weekExercises` + `weekBlock`): forside og Overblik; under 10 gråt, 10 til 20 grønt, over 20 gult.
+  Supersæt (`item.ss` = gruppe-id, via ⋯): ✓ hopper til næste i kæden, pausen starter først efter den sidste.
+  Lange tal i sætfelterne får mindre skrift (`data-len`, `fit()` i `stepper.js`), så 102,5 kan ses på iPhone SE.
   Sæt: tomme felter viser sidste gangs tal gråt (`hk`/`hr`); ✓ på et tomt sæt bruger de grå tal. Et sæt gemmes, når det er krydset af
   eller kg og reps er skrevet ind (`typed`). Opvarmningssæt (`w`) tæller aldrig i sæt, volumen, progression eller rekorder.
   Fri træning: pas-nøglen `FRI` (`FREE` i `programs.js`). Arkene (`openSheet`) følger tastaturet (visualViewport) og lukkes med swipe ned.

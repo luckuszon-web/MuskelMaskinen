@@ -9,9 +9,10 @@ import { illustrationFor } from '../lib/illustrations.js';
 import { openExerciseInfo } from '../views/exercise-info.js';
 import { openCardMenu } from './menu.js';
 import { newTimer } from './bubble.js';
-import { setVal, stepVal, startRepeat } from './stepper.js';
+import { setVal, stepVal, startRepeat, lenOf } from './stepper.js';
 import { noteHtml } from './notes.js';
 import { unlockAudio } from '../lib/device.js';
+import { toolsHtml, onToolsClick } from './tools.js';
 
 export function cardsHtml(a) {
   if (!a.items.length) {
@@ -35,7 +36,7 @@ function card(it, i, open) {
     <div class="wo-card-head">
       <button class="wo-toggle" data-act="toggle" aria-expanded="${open}">
         <span class="wo-thumb">${img ? `<img src="${img}" alt="" loading="lazy">` : icon.dumbbell}</span>
-        <span class="grow"><strong>${esc(it.name)}</strong><br><span class="small muted" data-status>${statusTxt(it)}</span>${pr ? ` <span class="pill good wo-pr">${icon.trophy}${fmt(pr.kg)} × ${pr.reps}</span>` : ''}</span>
+        <span class="grow"><strong>${esc(it.name)}</strong><br><span class="small muted" data-status>${statusTxt(it)}</span>${it.ss ? '<span class="pill ss-tag">Supersæt</span>' : ''}${pr ? ` <span class="pill good wo-pr">${icon.trophy}${fmt(pr.kg)} × ${pr.reps}</span>` : ''}</span>
       </button>
       <button class="btn icon ghost" data-act="more" aria-label="Flere valg for ${esc(it.name)}">${icon.more}</button>
     </div>
@@ -58,7 +59,7 @@ function body(it, sessions) {
     <div class="row between wrap">
       <span class="row gap"><button class="linkbtn" data-act="addset">${icon.plus} Sæt</button>
       ${it.log.length > 1 && !it.log.at(-1).done ? `<button class="linkbtn" data-act="delset">${icon.minus} Sæt</button>` : ''}</span>
-      <span id="warmup-slot" data-warmslot></span>
+      ${toolsHtml(it)}
     </div>
   </div>`;
 }
@@ -67,7 +68,7 @@ function setRow(s, j, it) {
   const n = it.log.slice(0, j + 1).filter((x) => !x.w).length;
   const stepper = (f, val, ph, mode) => `<div class="stp">
     <button class="stp-b" data-act="step" data-f="${f}" data-d="-1" data-s="${j}" aria-label="${f} minus">${icon.minus}</button>
-    <input class="input num" inputmode="${mode}" data-f="${f}" data-s="${j}" value="${esc(val)}" placeholder="${esc(ph)}" aria-label="Sæt ${j + 1} ${f}">
+    <input class="input num" inputmode="${mode}" data-f="${f}" data-s="${j}" data-len="${lenOf(val || ph)}" value="${esc(val)}" placeholder="${esc(ph)}" aria-label="Sæt ${j + 1} ${f}">
     <button class="stp-b" data-act="step" data-f="${f}" data-d="1" data-s="${j}" aria-label="${f} plus">${icon.plus}</button></div>`;
   return `<div class="wset ${s.done ? 'done' : ''} ${s.w ? 'warm' : ''}">
     ${stepper('kg', fmt(s.kg), fmt(s.hk ?? null), 'decimal')}
@@ -102,7 +103,7 @@ export function onCardsClick(e, b) {
     case 'addset': return update((d) => { const l = d.active.items[i].log; const p = l.at(-1); l.push({ kg: p?.kg ?? null, reps: p?.reps ?? null, hk: p?.hk ?? null, hr: p?.hr ?? null, done: false }); });
     case 'delset': return update((d) => { d.active.items[i].log.pop(); });
     case 'deload': return update((d) => { const x = d.active.items[i]; x.log.forEach((y) => { if (!y.done) y.kg = x.prog.kg; }); x.prog = null; });
-    default: break;
+    default: onToolsClick(b.dataset.act, i);
   }
 }
 
@@ -135,7 +136,8 @@ function toggleSet(i, s) {
     if (!nowDone) return;
     it.log[s].kg = kg;
     it.log[s].reps = reps;
-    const everything = a.items.every((x) => x.log.every((y) => y.done));
+    if (it.log[s].w) return;
+    const everything = a.items.every((x) => x.log.every((y) => y.done || y.w));
     const restNow = afterSet(a, i);
     if (d.autoRest && !everything && restNow) a.timer = newTimer(it.rest);
   });
@@ -151,8 +153,8 @@ function afterSet(a, i) {
     if (a.items[first].log.some((y) => !y.done)) a.idx = first;
     return true;
   }
-  if (it.log.every((y) => y.done)) {
-    const next = a.items.findIndex((x, k) => k > i && x.log.some((y) => !y.done));
+  if (it.log.every((y) => y.done || y.w)) {
+    const next = a.items.findIndex((x, k) => k > i && x.log.some((y) => !y.done && !y.w));
     if (next >= 0) a.idx = next;
   }
   return true;

@@ -20,17 +20,20 @@ export function setVal(cardEl, i, s, f, raw, fromInput = false) {
         log[j].kg = v;
         log[j].typed = log[j].kg != null && log[j].reps > 0;
         const other = cardEl.querySelector(`input[data-f="kg"][data-s="${j}"]`);
-        if (other) other.value = fmt(v);
+        if (other) { other.value = fmt(v); fit(other); }
       }
     }
     const st = cardEl.querySelector('[data-status]');
     if (st) st.textContent = `${countedSets(it).length} af ${log.filter((x) => !x.w).length} sæt`;
   });
-  if (!fromInput) {
-    const input = cardEl.querySelector(`input[data-f="${f}"][data-s="${s}"]`);
-    if (input) input.value = f === 'kg' ? fmt(v) : String(v ?? '');
-  }
+  const input = cardEl.querySelector(`input[data-f="${f}"][data-s="${s}"]`);
+  if (input && !fromInput) input.value = f === 'kg' ? fmt(v) : String(v ?? '');
+  if (input) fit(input);
 }
+
+/** Lange tal (42,5 eller 102,5) får mindre skrift, så de kan ses på en lille skærm. */
+export const lenOf = (txt) => Math.min(6, String(txt ?? '').length);
+export function fit(el) { el.dataset.len = lenOf(el.value || el.placeholder); }
 
 /** − eller + : kg i øvelsens spring, reps én ad gangen. Starter fra den grå værdi, hvis feltet er tomt. */
 export function stepVal(cardEl, i, s, f, dir) {

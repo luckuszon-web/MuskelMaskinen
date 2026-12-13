@@ -153,3 +153,30 @@ body.has-active .view { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 110p
 .wo .wo-stat { padding: 12px; }
 .wo .wo-stat .stat-big { font-size: 22px; }
 .wo .wo-stat .lbl { font-size: 12px; }
+
+/* Ugens sæt pr. muskel */
+.wk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.wk { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 36px; padding: 6px 10px; border-radius: 10px; background: var(--card-2); font-size: 13.5px; }
+.wk b { font-weight: 700; }
+.wk.lo { color: var(--muted); }
+.wk.ok { background: var(--accent-soft); color: var(--accent); }
+.wk.hi { background: oklch(0.78 0.14 70 / 0.16); color: oklch(0.84 0.14 75); }
+.wk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: 1px; background: var(--accent); }
+.wk-dot.hi { background: oklch(0.78 0.14 70); margin-left: 4px; }
+.wo-tools { flex-wrap: wrap; justify-content: flex-end; }
+.ss-tag { font-size: 11px; padding: 2px 8px; margin-left: 4px; }
+
+/* Skiveregner */
+.plates-viz { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 120px; padding: 8px 0; }
+.plates-viz .bar-end { width: 46px; height: 12px; border-radius: 3px; background: var(--muted); opacity: 0.6; }
+.plate { display: grid; place-items: center; width: 22px; border-radius: 5px; background: var(--card-2); border: 1px solid var(--border-strong); font: 700 10px var(--display); writing-mode: vertical-rl; }
+.plate.big { background: var(--grad); color: var(--accent-ink); border: 0; }
+.plate-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.plate-chips button { min-height: 44px; min-width: 56px; }
+.stp .input.num[data-len="4"] { font-size: 15px; letter-spacing: -0.04em; }
+.stp .input.num[data-len="5"], .stp .input.num[data-len="6"] { font-size: 13px; letter-spacing: -0.04em; }
+@media (min-width: 380px) { .stp .input.num[data-len="4"] { font-size: 17px; } .stp .input.num[data-len="5"], .stp .input.num[data-len="6"] { font-size: 15px; } }
+@media (max-width: 379px) { .stp { grid-template-columns: 32px minmax(0, 1fr) 32px; } }
+.wk-more summary { min-height: 44px; display: flex; align-items: center; font-weight: 650; color: var(--accent); cursor: pointer; list-style: none; }
+.wk-more summary::-webkit-details-marker { display: none; }
+.wk-more[open] summary { margin-bottom: 6px; }

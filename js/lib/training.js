@@ -2,7 +2,7 @@
 import { dayNum, todayKey, fmt } from './format.js';
 
 export const e1rm = (kg, reps) => (reps > 0 ? kg * (1 + reps / 30) : 0);
-export const doneSets = (ex) => (ex?.sets ?? []).filter((s) => s.done !== false && s.reps > 0 && s.kg != null);
+export const doneSets = (ex) => (ex?.sets ?? []).filter((s) => !s.w && s.done !== false && s.reps > 0 && s.kg != null);
 const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 export const sortedSessions = (sessions) => [...sessions].sort(byDate);
 

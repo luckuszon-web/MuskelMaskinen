@@ -1,6 +1,7 @@
 // Rene beregninger om et igangværende eller gemt pas: tællede sæt, volumen, tid og muskelsæt.
 // Opvarmningssæt (w) tæller aldrig med i sæt, volumen, progression eller rekorder.
 import { e1rm } from './training.js';
+import { dayNum } from './format.js';
 
 /** Sæt der gemmes: krydset af, eller kg og reps skrevet ind (grå hjælpetal tæller ikke). */
 export const countedSets = (item) => item.log.filter((x) => !x.w && x.reps > 0 && x.kg != null && (x.done || x.typed));
@@ -80,3 +81,19 @@ export function livePRs(items, bestOf) {
   }
   return out;
 }
+
+/** Øvelser trænet i denne uge (mandag til i dag) som [{ name, lib, sets }], plus extra (fx det aktive pas). */
+export function weekExercises(sessions, today, extra = []) {
+  const t = dayNum(today);
+  const monday = t - ((new Date(t * 864e5).getUTCDay() + 6) % 7);
+  const out = [];
+  for (const s of sessions) {
+    const d = dayNum(s.date);
+    if (d < monday || d > t) continue;
+    for (const e of s.exercises) out.push({ name: e.name, lib: e.lib ?? null, sets: e.sets.filter((x) => !x.w && x.reps > 0).length });
+  }
+  return [...out, ...extra];
+}
+
+/** Farve for ugens sæt pr. muskel: under 10 lavt, 10 til 20 godt, over 20 højt. */
+export const weekLevel = (n) => (n < 10 ? 'lo' : n <= 20 ? 'ok' : 'hi');
