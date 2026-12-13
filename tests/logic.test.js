@@ -1,0 +1,91 @@
+// Enhedstests af beregningerne. Kør: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { nextPass, progression, prefillSets, personalRecords, sessionsThisWeek, formatSets, e1rm, hitTop } from '../js/lib/training.js';
+import { avg7, weeklyChange, advice, series } from '../js/lib/bodyweight.js';
+import { dayNum, keyFromDay, parseNum, fmtSigned } from '../js/lib/format.js';
+
+const squat = { id: 'a1', name: 'Squat', sets: 3, repMin: 6, repMax: 10, rest: 120, inc: 5 };
+const curl = { id: 'a6', name: 'Biceps curl', sets: 2, repMin: 10, repMax: 15, rest: 90, inc: 1 };
+const sess = (id, date, pass, name, sets) => ({ id, date, pass, exercises: [{ name, sets: sets.map(([kg, reps]) => ({ kg, reps })) }] });
+
+test('næste pas skifter mellem A og B', () => {
+  assert.equal(nextPass([]), 'A');
+  assert.equal(nextPass([sess('1', '2026-12-01', 'A', 'Squat', [[60, 8]])]), 'B');
+  assert.equal(nextPass([sess('2', '2026-12-03', 'B', 'Dødløft', [[80, 5]]), sess('1', '2026-12-01', 'A', 'Squat', [[60, 8]])]), 'A');
+});
+
+test('sæt vægten op når alle sæt rammer toppen', () => {
+  const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 10], [60, 10], [60, 10]])];
+  assert.deepEqual(progression(s, squat), { type: 'up', from: 60, kg: 65 });
+  assert.deepEqual(prefillSets(s, squat).map((x) => x.kg), [65, 65, 65]);
+  assert.equal(progression([sess('1', '2026-12-01', 'A', 'Squat', [[60, 10], [60, 10], [60, 9]])], squat), null);
+  assert.equal(progression([sess('1', '2026-12-01', 'A', 'Biceps curl', [[12, 15], [12, 15]])], curl).kg, 13);
+});
+
+test('ikke op hvis ikke alle planlagte sæt er taget', () => {
+  assert.equal(progression([sess('1', '2026-12-01', 'A', 'Squat', [[60, 10], [60, 10]])], squat), null);
+});
+
+test('sænk 10 % efter to pas under bunden', () => {
+  const s = [sess('1', '2026-12-01', 'A', 'Squat', [[100, 7], [100, 5]]), sess('2', '2026-12-05', 'A', 'Squat', [[100, 6], [100, 5]])];
+  assert.deepEqual(progression(s, squat), { type: 'down', from: 100, kg: 90 });
+  assert.equal(progression(s.slice(1), squat), null);
+});
+
+test('forudfyld med sidste gangs værdier', () => {
+  const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 8], [60, 8], [60, 7]])];
+  assert.deepEqual(prefillSets(s, squat), [{ kg: 60, reps: 8, done: false }, { kg: 60, reps: 8, done: false }, { kg: 60, reps: 7, done: false }]);
+  assert.equal(formatSets(s[0].exercises[0].sets), '60 kg × 8, 8, 7');
+  assert.equal(formatSets([{ kg: 60, reps: 8 }, { kg: 62.5, reps: 7 }]), '60 × 8, 62,5 × 7');
+});
+
+test('rekorder og Epley', () => {
+  assert.equal(e1rm(100, 0), 0);
+  assert.ok(Math.abs(e1rm(100, 6) - 120) < 1e-9);
+  const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 8]]), sess('2', '2026-12-05', 'A', 'Squat', [[62.5, 8]]), sess('3', '2026-12-08', 'A', 'Squat', [[60, 8]])];
+  const pr = personalRecords(s);
+  assert.equal(pr.has('1'), false);
+  assert.equal(pr.get('2')[0].kg, 62.5);
+  assert.equal(pr.has('3'), false);
+});
+
+test('pas denne uge tæller fra mandag', () => {
+  const s = ['2026-12-06', '2026-12-07', '2026-12-09', '2026-12-13'].map((d, i) => sess(String(i), d, 'A', 'Squat', [[60, 8]]));
+  assert.equal(sessionsThisWeek(s, '2026-12-13'), 3); // søndag: 7., 9. og 13. dec.
+  assert.equal(sessionsThisWeek(s, '2026-12-14'), 0);
+});
+
+test('hitTop kræver afkrydsede sæt', () => {
+  assert.equal(hitTop([{ kg: 60, reps: 10, done: true }, { kg: 60, reps: 10, done: false }, { kg: 60, reps: 10, done: true }], squat), false);
+});
+
+const days = (start, kgs) => kgs.map((kg, i) => ({ date: keyFromDay(dayNum(start) + i), kg }));
+
+test('glidende snit og ugentlig ændring', () => {
+  const w = days('2026-12-01', [70, 70, 70, 70, 70, 70, 70, 71, 71, 71, 71, 71, 71, 71]);
+  const t = dayNum('2026-12-14');
+  assert.equal(avg7(w, t), 71);
+  assert.equal(weeklyChange(w, t), 1);
+  const s = series(w, dayNum('2026-12-01'), t);
+  assert.equal(s.raw.length, 14);
+});
+
+test('råd: +200 kcal ved stilstand, −200 ved for hurtig stigning', () => {
+  const flat = days('2026-11-20', Array(25).fill(75));
+  const t = dayNum(flat.at(-1).date);
+  assert.equal(advice(flat, t).delta, 200);
+  assert.equal(advice(flat, t, t + 3), null);
+  const fast = days('2026-11-20', Array.from({ length: 25 }, (_, i) => 70 + i * 0.15));
+  assert.equal(advice(fast, dayNum(fast.at(-1).date)).delta, -200);
+  const good = days('2026-11-20', Array.from({ length: 25 }, (_, i) => 70 + i * 0.05));
+  assert.equal(advice(good, dayNum(good.at(-1).date)), null);
+  assert.equal(advice(flat.slice(0, 10), dayNum(flat[9].date)), null);
+});
+
+test('tal på dansk', () => {
+  assert.equal(parseNum('62,5'), 62.5);
+  assert.equal(parseNum(''), null);
+  assert.equal(fmtSigned(0.34), '+0,3');
+  assert.equal(fmtSigned(-0.5), '−0,5');
+});

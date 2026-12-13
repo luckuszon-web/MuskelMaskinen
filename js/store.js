@@ -1,0 +1,61 @@
+// Al data ligger lokalt i browseren (localStorage). Én nøgle, ét JSON-objekt, nemt at tage backup af.
+import { defaultProgram } from './program.js';
+
+const KEY = 'muskelmaskinen:v1';
+export const SCHEMA = 1;
+
+export function emptyData() {
+  return {
+    schema: SCHEMA,
+    program: defaultProgram(),
+    sessions: [],
+    weights: [],
+    goals: { kcal: 3000, protein: 145 },
+    advice: { snoozeUntil: null, log: [] },
+    active: null,
+    lastExport: null,
+  };
+}
+
+/** Gør indlæste data robuste (gamle eller importerede filer). Kaster fejl ved noget, der ikke ligner en backup. */
+export function normalize(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('Filen er ikke en MuskelMaskinen-backup.');
+  const base = emptyData();
+  const okProgram = d.program && Array.isArray(d.program.A) && Array.isArray(d.program.B);
+  return {
+    ...base,
+    ...d,
+    schema: SCHEMA,
+    program: okProgram ? d.program : base.program,
+    sessions: Array.isArray(d.sessions) ? d.sessions.filter((s) => s && s.id && s.date && Array.isArray(s.exercises)) : [],
+    weights: Array.isArray(d.weights) ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number') : [],
+    goals: { ...base.goals, ...(d.goals ?? {}) },
+    advice: { ...base.advice, ...(d.advice ?? {}) },
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? normalize(JSON.parse(raw)) : emptyData();
+  } catch {
+    return emptyData();
+  }
+}
+
+let data = load();
+const listeners = new Set();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch { alert('Kunne ikke gemme. Lageret i browseren er fuldt.'); }
+}
+
+export const getData = () => data;
+export const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+/** Ændr data, gem og tegn skærmen igen. */
+export function update(fn) { fn(data); save(); listeners.forEach((l) => l()); }
+/** Ændr og gem uden at tegne igen (fx mens der skrives i et felt). */
+export function updateQuiet(fn) { fn(data); save(); }
+export function replaceAll(next) { data = normalize(next); save(); listeners.forEach((l) => l()); }
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

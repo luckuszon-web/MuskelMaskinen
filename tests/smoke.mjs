@@ -1,0 +1,76 @@
+// Røgtest i en rigtig browser (iPhone-størrelse, mørkt tema): alle skærme åbnes, et pas gennemføres,
+// og testen fejler ved konsolfejl eller vandret scroll. Kør: node tests/smoke.mjs  (skærmbilleder i tests/shots/)
+import { chromium, devices } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { demoData } from './demo-data.js';
+
+const root = new URL('..', import.meta.url).pathname;
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = createServer(async (req, res) => {
+  const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^\/+/, '') || 'index.html';
+  try { res.writeHead(200, { 'content-type': types[extname(p)] ?? 'application/octet-stream' }); res.end(await readFile(join(root, p))); }
+  catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const base = `http://localhost:${server.address().port}/`;
+const shots = join(root, 'tests/shots');
+await mkdir(shots, { recursive: true });
+
+const quick = process.argv.includes('--hurtig');
+const sizes = quick ? [['se', devices['iPhone SE']]] : [['se', devices['iPhone SE']], ['14', devices['iPhone 14']], ['pc', { viewport: { width: 1280, height: 800 } }]];
+const errors = [];
+const browser = await chromium.launch();
+
+async function check(page, name, tag) {
+  await page.waitForTimeout(150);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (over > 0) errors.push(`${tag}/${name}: ${over}px vandret overløb`);
+  await page.screenshot({ path: join(shots, `${tag}-${name}.png`), fullPage: false });
+}
+
+for (const [tag, dev] of sizes) {
+  const ctx = await browser.newContext({ ...dev, locale: 'da-DK', timezoneId: 'Europe/Copenhagen' });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date('2026-12-13T09:00:00+01:00'));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${tag} konsol: ${m.text()}`); });
+  page.on('pageerror', (e) => errors.push(`${tag} fejl: ${e.message}`));
+  await page.addInitScript((d) => { if (!localStorage.getItem('muskelmaskinen:v1')) localStorage.setItem('muskelmaskinen:v1', JSON.stringify(d)); }, demoData());
+
+  await page.goto(base);
+  await page.getByText('Start Pas').waitFor();
+  await check(page, 'forside', tag);
+
+  await page.locator('.btn-hero').click();
+  await page.locator('.set').first().waitFor();
+  if (!(await page.locator('.last').innerText()).startsWith('Sidst:')) errors.push(`${tag}: mangler "Sidst"`);
+  await page.locator('[data-act="check"]').first().click();
+  await page.locator('#timer:not([hidden])').waitFor();
+  await check(page, 'pas', tag);
+  await page.locator('[data-act="swap"]').click();
+  await check(page, 'byt', tag);
+  await page.locator('.sheet-backdrop').click({ position: { x: 10, y: 10 } });
+  await page.locator('[data-act="next"]').click();
+  await page.locator('[data-act="check"]').first().click();
+  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.sheet [data-act="save"]').click();
+  await page.getByText('Godt gået').waitFor();
+  await check(page, 'afsluttet', tag);
+
+  for (const [hash, name] of [['#/vaegt', 'vaegt'], ['#/historik', 'historik'], ['#/oevelse/Squat', 'oevelse'], ['#/indstillinger', 'indstillinger'], ['#/program/A', 'program']]) {
+    await page.goto(base + hash);
+    await page.locator('h1').first().waitFor();
+    await check(page, name, tag);
+  }
+  await page.goto(base + '#/vaegt');
+  await page.locator('[data-act="log"]').click();
+  await page.locator('#w-kg').fill('75,4');
+  await page.locator('.sheet .btn.primary').click();
+  await page.getByText('75,4 kg').first().waitFor();
+  await ctx.close();
+}
+
+await browser.close();
+server.close();
+if (errors.length) { console.error('FEJL:\n' + errors.join('\n')); process.exit(1); }
+console.log(`OK: ${sizes.length} skærmstørrelse(r), skærmbilleder i tests/shots/`);

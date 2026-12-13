@@ -1,0 +1,52 @@
+// Handlinger, der ændrer data på tværs af skærme: start og afslut pas, log kropsvægt.
+import { getData, update, uid } from './store.js';
+import { prefillSets, progression } from './lib/training.js';
+import { todayKey } from './lib/format.js';
+
+/** Et aktivt pas er en kopi af programmet (så ændringer i programmet ikke rører passet undervejs). */
+export function startSession(pass) {
+  update((d) => {
+    d.active = {
+      id: uid(), pass, startedAt: new Date().toISOString(), idx: 0, restEnd: null, restTotal: 0,
+      items: d.program[pass].map((slot) => makeItem(d.sessions, slot)),
+    };
+  });
+  location.hash = '#/pas';
+}
+
+export function makeItem(sessions, slot, name = slot.name) {
+  const s = { ...slot, name };
+  return {
+    slotId: slot.id, name, alts: [slot.name, ...(slot.alts ?? [])].filter((n, i, a) => n !== name && a.indexOf(n) === i),
+    sets: s.sets, repMin: s.repMin, repMax: s.repMax, rest: s.rest, inc: s.inc,
+    log: prefillSets(sessions, s), prog: progression(sessions, s),
+  };
+}
+
+export const finishedSets = (item) => item.log.filter((x) => x.done && x.reps > 0 && x.kg != null);
+
+/** Gemmer passet med dato. Kun afkrydsede sæt kommer med. Returnerer id (eller null, hvis intet var taget). */
+export function finishSession() {
+  const a = getData().active;
+  if (!a) return null;
+  const exercises = a.items
+    .map((it) => ({ name: it.name, slotId: it.slotId, repMin: it.repMin, repMax: it.repMax, sets: finishedSets(it).map(({ kg, reps }) => ({ kg, reps })) }))
+    .filter((e) => e.sets.length);
+  let id = null;
+  update((d) => {
+    if (exercises.length) {
+      id = a.id;
+      d.sessions.push({ id, pass: a.pass, date: todayKey(new Date(a.startedAt)), startedAt: a.startedAt, endedAt: new Date().toISOString(), exercises });
+    }
+    d.active = null;
+  });
+  return id;
+}
+
+export function logWeight(date, kg) {
+  update((d) => {
+    d.weights = d.weights.filter((w) => w.date !== date);
+    d.weights.push({ date, kg });
+    d.weights.sort((a, b) => (a.date < b.date ? -1 : 1));
+  });
+}

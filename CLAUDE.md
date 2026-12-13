@@ -1,0 +1,27 @@
+# MuskelMaskinen
+Følg Nexters fælles erfaringer: luckuszon-web/nexter, filen _erfaringer/ERFARINGER.md (branch `claude/erfaringer`).
+Hovedpunkter: dansk uden tankestreger, kompakt design uden skabelonpræg, mobiltest ved 390 px (og iPhone SE),
+selvhostede skrifttyper og ikoner, ingen eksterne scripts.
+
+## Projektets egne regler
+- **Hvad:** Træningsapp til én person (styrketræning og vægtøgning). Bruges på telefonen i fitnesscentret med én hånd.
+  Kommunikér på dansk, kort og konkret. Ejeren er ikke udvikler: byg, test og push selv.
+- **Design:** mørkt tema som eneste tema (bevidst afvigelse fra Nexters "lyst"), én accentfarve (`--accent`, lime)
+  kun til primære handlinger og progressionsmærker. Touch-flader mindst 48 px, sæt-knapper 64 px. Store tal.
+- **Teknik:** vanilla ES-moduler, ingen build, ingen afhængigheder i appen. GitHub Pages fra roden af `main`.
+  Data kun i `localStorage` (nøgle `muskelmaskinen:v1`), ingen login, ingen server. Backup = eksport/import af JSON.
+- **Opbygning:**
+  - `js/lib/` rene funktioner (testes med `node --test`): `training.js` (næste pas, sidst, progression, Epley, rekorder),
+    `bodyweight.js` (7-dages snit, ugentlig ændring, kalorieråd), `format.js` (dansk tal/dato), `chart.js` (SVG), `device.js` (Wake Lock, lyd, vibration).
+  - `js/store.js` eneste sted der læser/skriver data. `update()` gemmer og tegner igen; `updateQuiet()` gemmer uden at tegne (mens der skrives).
+  - `js/actions.js` start/afslut pas, log vægt. `js/views/*` én fil pr. skærm, hver under 200 linjer.
+  - Et aktivt pas (`data.active`) er en kopi af programmet; pausetimerens sluttid gemmes i det, så intet går tabt ved genindlæsning.
+  - "Sidst"-værdier og progression slås op på øvelsens **navn** (så Pull-ups og Pull-downs har hver sin historik).
+- **Regler i domænet:** Op i vægt når alle planlagte sæt rammer toppen af intervallet (+`inc` kg pr. øvelse: 5 underkrop,
+  2,5 overkrop, 1 sidehævninger/curls). Ned 10 % (afrundet til 2,5 eller 1 kg) når et sæt er under bunden to pas i træk.
+  Kalorier: +200 hvis 7-dages snit ikke er steget på 14 dage, −200 hvis over 0,75 kg/uge to uger i træk. Accept giver 14 dages ro, "Ikke nu" 7 dage.
+  Rekord (🏆) = højeste estimerede 1RM for øvelsen nogensinde (første gang tæller ikke).
+- **Arbejdsgang:** `npm test` (enhedstests) og `node tests/smoke.mjs --hurtig` (Playwright, iPhone SE, ~5 s; fuld uden flag:
+  SE, iPhone 14 og computer). Kør `sh scripts/bump-version.sh` før commit (giver "Ny version klar"-bjælken).
+  Nye JS-filer skal også i `SHELL` i `sw.js` (ellers virker de ikke offline). Ikoner: ret `icons/icon.svg`, kør `node scripts/icons.mjs`.
+- Lokalt i Claude-miljøet: `mkdir -p node_modules && ln -s /opt/node-tools/node_modules/playwright* node_modules/` i stedet for npm install.

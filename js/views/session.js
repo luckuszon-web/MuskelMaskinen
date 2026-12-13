@@ -1,0 +1,137 @@
+// Aktivt træningspas: én øvelse ad gangen, sæt med kg og reps, afkrydsning starter pausetimeren.
+import { getData, update, updateQuiet } from '../store.js';
+import { esc, icon, toast } from '../ui.js';
+import { fmt, fmtClock, parseNum } from '../lib/format.js';
+import { exerciseHistory, formatSets, hitTop, topKg } from '../lib/training.js';
+import { keepAwake, unlockAudio } from '../lib/device.js';
+import { startTimer, stopTimer, startRest } from './session-timer.js';
+import { openSwap, openFinish, openDiscard } from './session-sheets.js';
+
+export function render(root) {
+  const a = getData().active;
+  if (!a) { location.hash = '#/'; return; }
+  keepAwake(true);
+  const it = a.items[a.idx];
+  const isLast = a.idx === a.items.length - 1;
+  const allDone = it.log.length > 0 && it.log.every((s) => s.done);
+  const last = exerciseHistory(getData().sessions, it.name).at(-1);
+
+  root.innerHTML = `
+  <header class="s-top">
+    <button class="btn icon ghost" data-act="discard" aria-label="Afbryd pas">${icon.x}</button>
+    <div class="grow center"><strong>Pas ${a.pass}</strong><div class="muted small">Øvelse ${a.idx + 1} af ${a.items.length}</div></div>
+    <button class="btn small" data-act="finish">Afslut</button>
+  </header>
+  <div class="s-dots">${a.items.map((x, i) => `<button data-act="goto" data-i="${i}" aria-label="${esc(x.name)}"
+    class="${i === a.idx ? 'cur' : ''} ${x.log.length && x.log.every((s) => s.done) ? 'done' : ''}"></button>`).join('')}</div>
+  <section class="stack">
+    <div class="row between gap">
+      <h1 class="grow">${esc(it.name)}</h1>
+      <button class="btn small" data-act="swap">${icon.swap}<span>Byt</span></button>
+    </div>
+    <p class="muted">${it.sets} sæt · ${it.repMin} til ${it.repMax} reps · pause ${fmtClock(it.rest)}</p>
+    <p class="last">${last ? `Sidst: <strong>${esc(formatSets(last.sets))}</strong>` : 'Første gang. Find en vægt, du kan tage i intervallet.'}</p>
+    ${badge(it)}
+    <div class="sets">
+      <div class="set-head"><span></span><span>kg</span><span>reps</span><span></span></div>
+      ${it.log.map((s, i) => `
+      <div class="set ${s.done ? 'done' : ''}">
+        <span class="set-n">${i + 1}</span>
+        <input class="input num" inputmode="decimal" enterkeyhint="next" data-f="kg" data-s="${i}" value="${esc(fmt(s.kg))}" aria-label="Sæt ${i + 1} kg">
+        <input class="input num" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-f="reps" data-s="${i}" value="${s.reps ?? ''}" aria-label="Sæt ${i + 1} reps">
+        <button class="check ${s.done ? 'on' : ''}" data-act="check" data-s="${i}" aria-label="Sæt ${i + 1} gennemført" aria-pressed="${s.done}">${icon.check}</button>
+      </div>`).join('')}
+    </div>
+    <div class="row between">
+      <button class="linkbtn" data-act="addset">+ Ekstra sæt</button>
+      ${it.log.length > 1 && !it.log.at(-1).done ? '<button class="linkbtn" data-act="delset">Fjern sidste sæt</button>' : ''}
+    </div>
+  </section>
+  <div class="s-bottom">
+    <div id="timer" class="timer" hidden></div>
+    <div class="row gap">
+      <button class="btn icon" data-act="prev" aria-label="Forrige øvelse" ${a.idx === 0 ? 'disabled' : ''}>${icon.left}</button>
+      ${isLast
+        ? `<button class="btn ${allDone ? 'primary' : ''}" data-act="finish">Afslut pas</button>`
+        : `<button class="btn ${allDone ? 'primary' : ''}" data-act="next"><span class="ellipsis">Næste: ${esc(a.items[a.idx + 1].name)}</span>${icon.right}</button>`}
+    </div>
+  </div>`;
+
+  root.onclick = onClick;
+  root.oninput = onInput;
+  root.onfocusin = (e) => { if (e.target.matches('input')) setTimeout(() => e.target.select(), 0); };
+  startTimer();
+}
+
+export function leave() { keepAwake(false); stopTimer(); }
+
+function badge(it) {
+  if (hitTop(it.log, it)) {
+    return `<p class="badge">${icon.up} Sæt vægten op næste gang: ${fmt(topKg(it.log.filter((s) => s.done)) + it.inc)} kg</p>`;
+  }
+  if (it.prog?.type === 'up') return `<p class="badge">${icon.up} Sæt vægten op: ${fmt(it.prog.kg)} kg (sidst ${fmt(it.prog.from)})</p>`;
+  if (it.prog?.type === 'down') {
+    return `<div class="badge outline col">${icon.down} Under ${it.repMin} reps to pas i træk. Hold vægten, eller sænk 10 %.
+      <button class="btn small" data-act="deload">Sænk til ${fmt(it.prog.kg)} kg</button></div>`;
+  }
+  return '';
+}
+
+function onClick(e) {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  const a = getData().active;
+  const it = a.items[a.idx];
+  const i = Number(b.dataset.s);
+  if (act === 'check') return toggleSet(i);
+  if (act === 'next' || act === 'prev') return update((d) => { d.active.idx += act === 'next' ? 1 : -1; });
+  if (act === 'goto') return update((d) => { d.active.idx = Number(b.dataset.i); });
+  if (act === 'addset') return update((d) => { const l = d.active.items[a.idx].log; const p = l.at(-1); l.push({ kg: p?.kg ?? null, reps: p?.reps ?? null, done: false }); });
+  if (act === 'delset') return update((d) => { d.active.items[a.idx].log.pop(); });
+  if (act === 'deload') return update((d) => { d.active.items[a.idx].log.forEach((s) => { if (!s.done) s.kg = it.prog.kg; }); d.active.items[a.idx].prog = null; });
+  if (act === 'swap') return openSwap(a.idx);
+  if (act === 'finish') return openFinish();
+  if (act === 'discard') return openDiscard();
+}
+
+function toggleSet(i) {
+  const a = getData().active;
+  const set = a.items[a.idx].log[i];
+  if (!set.done && (set.kg == null || !set.reps)) {
+    toast('Skriv kg og reps først');
+    document.querySelector(`[data-s="${i}"][data-f="${set.kg == null ? 'kg' : 'reps'}"]`)?.focus();
+    return;
+  }
+  unlockAudio();
+  const nowDone = !set.done;
+  update((d) => {
+    const it = d.active.items[d.active.idx];
+    it.log[i].done = nowDone;
+    const everything = d.active.items.every((x) => x.log.every((s) => s.done));
+    if (nowDone && !everything) startRest(d.active, it.rest);
+  });
+}
+
+function onInput(e) {
+  const el = e.target;
+  const f = el.dataset.f;
+  if (!f) return;
+  const i = Number(el.dataset.s);
+  let v = parseNum(el.value);
+  if (f === 'reps' && v != null) v = Math.max(0, Math.round(v));
+  updateQuiet((d) => {
+    const log = d.active.items[d.active.idx].log;
+    const old = log[i][f];
+    log[i][f] = v;
+    // Ændres kg i et sæt, følger de næste ikke-tagne sæt med den samme vægt med.
+    if (f === 'kg') {
+      for (let j = i + 1; j < log.length; j++) {
+        if (log[j].done || log[j].kg !== old) continue;
+        log[j].kg = v;
+        const other = document.querySelector(`[data-f="kg"][data-s="${j}"]`);
+        if (other) other.value = el.value;
+      }
+    }
+  });
+}

@@ -1,0 +1,30 @@
+// Service worker: appen virker uden net i fitnesscentret.
+// Netværk først (så opdateringer altid kommer med), ellers den gemte kopi.
+const CACHE = 'mm-v1';
+const SHELL = [
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-180.png',
+  'js/main.js', 'js/store.js', 'js/program.js', 'js/ui.js', 'js/actions.js',
+  'js/lib/format.js', 'js/lib/training.js', 'js/lib/bodyweight.js', 'js/lib/chart.js', 'js/lib/device.js',
+  'js/views/home.js', 'js/views/session.js', 'js/views/session-timer.js', 'js/views/session-sheets.js',
+  'js/views/weight.js', 'js/views/weight-shared.js', 'js/views/history.js', 'js/views/session-detail.js',
+  'js/views/exercise.js', 'js/views/settings.js', 'js/views/program-editor.js',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('version.json')) return;
+  e.respondWith(
+    fetch(req, { cache: 'no-cache' }).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(async () => (await caches.match(req, { ignoreSearch: true })) ?? (req.mode === 'navigate' ? caches.match('index.html') : Response.error())),
+  );
+});
