@@ -76,6 +76,10 @@ for (const [tag, dev] of sizes) {
   await page.getByText('Bænkpres').first().waitFor();
   await page.locator('[data-act="discard"]').click();
   await page.locator('.sheet [data-act="yes"]').click();
+  // Vælg program direkte på forsiden.
+  await page.locator('.prog-seg [data-prog="pp"]').click();
+  await page.getByText('Start Push').waitFor();
+  await check(page, 'forside-program', tag);
   await page.goto(base + '#/program/PL');
   await page.locator('h1', { hasText: 'Pull' }).waitFor();
 

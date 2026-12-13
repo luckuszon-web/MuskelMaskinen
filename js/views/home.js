@@ -1,11 +1,11 @@
 // Forside: start næste pas, pas denne uge, kropsvægt og hurtig vægtlogning.
-import { getData } from '../store.js';
+import { getData, update } from '../store.js';
 import { esc, icon } from '../ui.js';
 import { fmt, fmt1, fmtSigned, todayKey, dayNum } from '../lib/format.js';
 import { nextPass, sessionsThisWeek, progression } from '../lib/training.js';
 import { avg7, weeklyChange } from '../lib/bodyweight.js';
 import { startSession } from '../actions.js';
-import { programById, passName } from '../program.js';
+import { programById, passName, PROGRAMS } from '../program.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
 
 export function render(root) {
@@ -26,9 +26,11 @@ export function render(root) {
   <div class="stack">
     ${d.active
       ? `<a class="btn-hero" href="#/pas"><strong>Fortsæt ${esc(passName(d.active.pass))}</strong><span>Øvelse ${d.active.idx + 1} af ${d.active.items.length}</span></a>`
-      : `<button class="btn-hero" data-act="start" data-p="${pass}"><strong>Start ${esc(passName(pass))}</strong>
+      : `<div class="seg prog-seg" role="radiogroup" aria-label="Vælg program">${PROGRAMS.map((p) =>
+          `<button role="radio" aria-checked="${p.id === prog.id}" data-prog="${p.id}" class="${p.id === prog.id ? 'on' : ''}">${esc(p.name.replace(/ \/ /g, '/'))}</button>`).join('')}</div>
+        <button class="btn-hero" data-act="start" data-p="${pass}"><strong>Start ${esc(passName(pass))}</strong>
           <span>${d.program[pass].map((s) => esc(s.name)).join(' · ')}</span></button>
-        <div class="row between gap"><a class="linkbtn" href="#/indstillinger">${esc(prog.name)}</a>
+        <div class="row" style="justify-content:flex-end">
           <span>${others.map((k) => `<button class="linkbtn" data-act="start" data-p="${k}">Tag ${esc(passName(k))} i stedet</button>`).join('')}</span></div>`}
     ${!d.active && ups.length ? `<div class="chips">${ups.map((x) => `<span class="badge">${icon.up} ${esc(x.s.name)} ${fmt(x.p.kg)} kg</span>`).join('')}</div>` : ''}
 
@@ -50,6 +52,8 @@ export function render(root) {
   </div>`;
 
   root.onclick = (e) => {
+    const pick = e.target.closest('[data-prog]');
+    if (pick) return update((x) => { x.activeProgram = pick.dataset.prog; });
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'start') startSession(b.dataset.p);

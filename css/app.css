@@ -215,3 +215,4 @@ body.in-session .view { padding-bottom: calc(180px + var(--safe-b)); }
 .prog.on .radio { border: 7px solid var(--accent); }
 .pass-tag { font-size: 15px; }
 .linkbtn { display: inline-flex; align-items: center; }
+.prog-seg button.on { background: var(--accent-soft); color: var(--accent); }
