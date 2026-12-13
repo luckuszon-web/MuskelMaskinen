@@ -117,7 +117,13 @@ for (const [tag, dev] of sizes) {
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.locator('#update').waitFor({ state: 'visible' });
   await check(page, 'opdatering', tag);
-  await Promise.all([page.waitForEvent('load'), page.locator('#update button').click()]);
+  await Promise.all([page.waitForURL(/\?v=ny/), page.locator('#update button').click()]);
+  // Ved start med en gammel kopi opdaterer appen sig selv én gang, og viser så beskeden (ingen løkke).
+  await page.goto(base + '#/historik');
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await page.waitForURL(/\?v=ny/);
+  await page.locator('#update').waitFor({ state: 'visible' });
   await page.unroute('**/version.json*');
 
   // Som hjemmeskærmsapp: siden skal være mindst skærmhøj, så bundmenuen sidder i bund.

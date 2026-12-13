@@ -1,33 +1,47 @@
 // "Ny version": sammenligner den kørende kode (VERSION, skrevet af scripts/bump-version.sh) med version.json på serveren.
-// Fordi vi sammenligner med koden selv, opdages det også, når telefonen har startet en gammel kopi af appen.
+// Ved start opdaterer appen sig selv (én gang), hvis den kører en gammel kopi og der ikke er et pas i gang.
+// Ellers vises beskeden "Ny version · Tryk for at opdatere". Indstillinger har også en knap (hardRefresh).
 import { VERSION } from './version.js';
+import { getData } from './store.js';
 
 const box = document.getElementById('update');
+const TRIED = 'mm-auto-update';
+export let serverVersion = null;
 
-export async function checkVersion() {
+async function fetchVersion() {
+  const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+  return (await r.json()).version ?? null;
+}
+
+export async function checkVersion(atBoot = false) {
   try {
-    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
-    const v = (await r.json()).version;
-    if (v && v !== VERSION) box.hidden = false;
+    serverVersion = await fetchVersion();
+    if (!serverVersion || serverVersion === VERSION) { sessionStorage.removeItem(TRIED); return; }
+    if (atBoot && !getData().active && sessionStorage.getItem(TRIED) !== serverVersion) {
+      sessionStorage.setItem(TRIED, serverVersion);
+      return hardRefresh();
+    }
+    box.hidden = false;
   } catch { /* uden net: prøv igen senere */ }
 }
 
-/** Ryd gemte kopier og hent alt på ny, så den nye version helt sikkert bliver brugt. */
-async function refresh() {
-  box.querySelector('button').textContent = 'Opdaterer …';
+/** Fjern service worker og gemte kopier, og hent siden på ny med en ny adresse, så intet gammelt kan bruges. */
+export async function hardRefresh() {
+  const btn = box.querySelector('button');
+  if (btn) btn.textContent = 'Opdaterer …';
   try {
-    const reg = await navigator.serviceWorker?.getRegistration();
-    await reg?.update();
+    const regs = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(regs.map((r) => r.unregister()));
     if (window.caches) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
   } catch { /* genindlæs alligevel */ }
-  location.reload();
+  location.replace(`${location.pathname}?v=${serverVersion ?? Date.now()}${location.hash}`);
 }
 
 export function startUpdateCheck() {
-  box.addEventListener('click', refresh);
+  box.addEventListener('click', hardRefresh);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
-  window.addEventListener('focus', checkVersion);
-  window.addEventListener('pageshow', checkVersion);
+  window.addEventListener('focus', () => checkVersion());
+  window.addEventListener('pageshow', (e) => { if (e.persisted) checkVersion(true); });
   setInterval(checkVersion, 5 * 60_000);
-  checkVersion();
+  checkVersion(true);
 }

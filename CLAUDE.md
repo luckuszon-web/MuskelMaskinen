@@ -36,7 +36,8 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   Løsning (fra BudgetBunkeren): script i `index.html` sætter `--app-h` til skærmens højde, og `.view` er mindst den +1 px. Fjern det ikke.
 - **Opdateringer (vigtigt):** kør `sh scripts/bump-version.sh` før HVER commit, der ændrer appen. Den skriver samme nummer
   i `version.json` og `js/version.js`. `js/update.js` sammenligner den kørende kode med serveren og viser
-  "Ny version · Tryk for at opdatere" (fast øverst); tryk rydder cachen og genindlæser. GitHub-tjekket fejler, hvis appen er
+  "Ny version · Tryk for at opdatere" (fast øverst); tryk afregistrerer service workeren, rydder cachen og indlæser `?v=<ny version>`. Ved start opdaterer appen sig selv én gang
+  (ikke under et pas). Indstillinger viser versionen og har "Opdater app nu". Spørg ejeren om versionsnummeret, når noget mangler. GitHub-tjekket fejler, hvis appen er
   ændret uden nyt versionsnummer. Sammenlign aldrig kun med det nummer, appen selv læste ved start: så ser en telefon,
   der kører en gammel kopi, aldrig beskeden.
   Nye JS-filer skal også i `SHELL` i `sw.js` (ellers virker de ikke offline). Ikoner: ret `icons/icon.svg`, kør `node scripts/icons.mjs`.
