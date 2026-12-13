@@ -125,3 +125,10 @@ test('gamle data med kun Pas A og B får de nye programmer og beholder egne ænd
   assert.equal(normalize({ ...old, activeProgram: 'pp' }).activeProgram, 'pp');
   assert.equal(normalize({ ...old, activeProgram: 'findes-ikke' }).activeProgram, 'helkrop');
 });
+
+test('version.json og js/version.js har samme versionsnummer', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { VERSION } = await import('../js/version.js');
+  const json = JSON.parse(readFileSync(new URL('../version.json', import.meta.url), 'utf8'));
+  assert.equal(json.version, VERSION, 'Kør sh scripts/bump-version.sh');
+});

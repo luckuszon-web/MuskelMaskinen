@@ -1,6 +1,7 @@
 // Opstart: router (hash), bundmenu, ny-version-bjælke og service worker.
 import { subscribe } from './store.js';
 import { icon } from './ui.js';
+import { startUpdateCheck } from './update.js';
 import * as home from './views/home.js';
 import * as session from './views/session.js';
 import * as weight from './views/weight.js';
@@ -57,19 +58,7 @@ window.addEventListener('hashchange', render);
 subscribe(render);
 render();
 
-// Ny version: version.json læses ved start og igen, når appen kommer i forgrunden.
-let firstVersion = null;
-async function checkVersion() {
-  try {
-    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
-    const v = (await r.json()).version;
-    if (!firstVersion) firstVersion = v;
-    else if (v && v !== firstVersion) document.getElementById('update').hidden = false;
-  } catch { /* uden net: prøv igen senere */ }
-}
-document.getElementById('update').addEventListener('click', () => location.reload());
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
-checkVersion();
+startUpdateCheck();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});

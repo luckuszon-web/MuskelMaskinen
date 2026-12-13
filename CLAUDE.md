@@ -25,7 +25,12 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   Kalorier: +200 hvis 7-dages snit ikke er steget på 14 dage, −200 hvis over 0,75 kg/uge to uger i træk. Accept giver 14 dages ro, "Ikke nu" 7 dage.
   Rekord (🏆) = højeste estimerede 1RM for øvelsen nogensinde (første gang tæller ikke).
 - **Arbejdsgang:** `npm test` (enhedstests) og `node tests/smoke.mjs --hurtig` (Playwright, iPhone SE, ~5 s; fuld uden flag:
-  SE, iPhone 14 og computer). Kør `sh scripts/bump-version.sh` før commit (giver "Ny version klar"-bjælken).
+  SE, iPhone 14 og computer).
+- **Opdateringer (vigtigt):** kør `sh scripts/bump-version.sh` før HVER commit, der ændrer appen. Den skriver samme nummer
+  i `version.json` og `js/version.js`. `js/update.js` sammenligner den kørende kode med serveren og viser
+  "Ny version · Tryk for at opdatere" (fast øverst); tryk rydder cachen og genindlæser. GitHub-tjekket fejler, hvis appen er
+  ændret uden nyt versionsnummer. Sammenlign aldrig kun med det nummer, appen selv læste ved start: så ser en telefon,
+  der kører en gammel kopi, aldrig beskeden.
   Nye JS-filer skal også i `SHELL` i `sw.js` (ellers virker de ikke offline). Ikoner: ret `icons/icon.svg`, kør `node scripts/icons.mjs`.
 - Lokalt i Claude-miljøet: `mkdir -p node_modules && ln -s /opt/node-tools/node_modules/playwright* node_modules/` i stedet for npm install.
 - **Tegninger:** `img/oevelser/<id>-1|2.svg` fra Everkinetic (CC BY-SA 4.0, kredit i Indstillinger og `img/oevelser/LICENS.md`).

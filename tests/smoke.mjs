@@ -83,6 +83,15 @@ for (const [tag, dev] of sizes) {
   await page.goto(base + '#/program/PL');
   await page.locator('h1', { hasText: 'Pull' }).waitFor();
 
+  // Ny version på serveren: beskeden skal vises og kunne trykkes på.
+  if (await page.locator('#update').isVisible()) errors.push(`${tag}: opdateringsbesked vises uden ny version`);
+  await page.route('**/version.json*', (r) => r.fulfill({ contentType: 'application/json', body: '{"version":"ny"}' }));
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.locator('#update').waitFor({ state: 'visible' });
+  await check(page, 'opdatering', tag);
+  await Promise.all([page.waitForEvent('load'), page.locator('#update button').click()]);
+  await page.unroute('**/version.json*');
+
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
   await page.locator('#w-kg').fill('75,4');

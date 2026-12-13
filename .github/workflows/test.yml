@@ -5,6 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Versionsnummer er opdateret
+        if: github.event_name == 'push'
+        run: |
+          if git rev-parse HEAD~1 >/dev/null 2>&1 && git diff --name-only HEAD~1 HEAD | grep -qE '^(index.html|sw.js|manifest.webmanifest|css/|js/|img/|icons/)' \
+             && ! git diff --name-only HEAD~1 HEAD | grep -q '^version.json$'; then
+            echo "::error::Appen er ændret, men version.json er ikke. Kør sh scripts/bump-version.sh"; exit 1
+          fi
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
