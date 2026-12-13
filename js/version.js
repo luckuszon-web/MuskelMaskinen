@@ -1,2 +1,2 @@
 // Skrevet af scripts/bump-version.sh. Ret ikke i hånden.
-export const VERSION = '20261213200946';
+export const VERSION = '20261213201921';

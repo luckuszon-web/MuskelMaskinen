@@ -42,7 +42,7 @@ test('sænk 10 % efter to pas under bunden', () => {
 
 test('forudfyld med sidste gangs værdier', () => {
   const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 8], [60, 8], [60, 7]])];
-  assert.deepEqual(prefillSets(s, squat), [{ kg: 60, reps: 8, done: false }, { kg: 60, reps: 8, done: false }, { kg: 60, reps: 7, done: false }]);
+  assert.deepEqual(prefillSets(s, squat), [{ kg: null, reps: null, hk: 60, hr: 8, done: false }, { kg: null, reps: null, hk: 60, hr: 8, done: false }, { kg: null, reps: null, hk: 60, hr: 7, done: false }]);
   assert.equal(formatSets(s[0].exercises[0].sets), '60 kg × 8, 8, 7');
   assert.equal(formatSets([{ kg: 60, reps: 8 }, { kg: 62.5, reps: 7 }]), '60 × 8, 62,5 × 7');
 });

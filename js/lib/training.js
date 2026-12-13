@@ -63,8 +63,18 @@ export function prefillSets(sessions, slot) {
   const prog = progression(sessions, slot);
   return Array.from({ length: slot.sets }, (_, i) => {
     const ls = last?.sets[i] ?? last?.sets.at(-1);
-    return { kg: prog?.type === 'up' ? prog.kg : ls?.kg ?? null, reps: ls?.reps ?? null, done: false };
+    // Sidste gangs tal står som grå hjælpetekst (hk/hr) i felterne. Kun en ny, højere vægt udfyldes rigtigt.
+    return { kg: prog?.type === 'up' ? prog.kg : null, reps: null, hk: ls?.kg ?? null, hr: ls?.reps ?? null, done: false };
   });
+}
+
+/** Bedste sæt nogensinde (højeste estimerede 1RM) for en øvelse, eller null. */
+export function bestSet(sessions, name) {
+  let best = null;
+  for (const s of exerciseHistory(sessions, name)) {
+    for (const x of s.sets) if (x.reps > 0 && (!best || e1rm(x.kg, x.reps) > e1rm(best.kg, best.reps))) best = x;
+  }
+  return best;
 }
 
 /** Rekorder pr. pas: sæt, hvis estimerede 1RM slår alt tidligere for øvelsen. Første gang tæller ikke. */

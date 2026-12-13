@@ -2,7 +2,7 @@
 import { getData, update, updateQuiet } from '../store.js';
 import { esc, icon, toast } from '../ui.js';
 import { fmt, fmtClock, parseNum } from '../lib/format.js';
-import { exerciseHistory, formatSets, hitTop, topKg } from '../lib/training.js';
+import { exerciseHistory, formatSets, hitTop, topKg, bestSet } from '../lib/training.js';
 import { keepAwake, unlockAudio } from '../lib/device.js';
 import { startTimer, stopTimer, startRest } from './session-timer.js';
 import { openSwap, openFinish, openDiscard } from './session-sheets.js';
@@ -18,6 +18,7 @@ export function render(root) {
   const isLast = a.idx === a.items.length - 1;
   const allDone = it.log.length > 0 && it.log.every((s) => s.done);
   const last = exerciseHistory(getData().sessions, it.name).at(-1);
+  const pr = bestSet(getData().sessions, it.name);
 
   root.innerHTML = `
   <header class="s-top">
@@ -31,7 +32,7 @@ export function render(root) {
     <div class="ex-head">
       <div class="grow stack-s">
         <h1>${esc(it.name)}</h1>
-        <div class="ex-meta"><span class="pill">${it.sets} sæt</span><span class="pill">${it.repMin} til ${it.repMax} reps</span><span class="pill">${icon.clock} ${fmtClock(it.rest)}</span></div>
+        <div class="ex-meta"><span class="pill">${it.sets} sæt</span><span class="pill">${it.repMin} til ${it.repMax} reps</span><span class="pill">${icon.clock} ${fmtClock(it.rest)}</span>${pr ? `<span class="pill good">${icon.trophy} PR ${fmt(pr.kg)} × ${pr.reps}</span>` : ''}</div>
         <button class="btn small" data-act="swap">${icon.swap}<span>Byt øvelse</span></button>
       </div>
       ${illustrationThumb(it.name, 'illu', it.lib)}
@@ -43,8 +44,8 @@ export function render(root) {
       ${it.log.map((s, i) => `
       <div class="set ${s.done ? 'done' : ''}">
         <span class="set-n">${i + 1}</span>
-        <input class="input num" inputmode="decimal" enterkeyhint="next" data-f="kg" data-s="${i}" value="${esc(fmt(s.kg))}" aria-label="Sæt ${i + 1} kg">
-        <input class="input num" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-f="reps" data-s="${i}" value="${s.reps ?? ''}" aria-label="Sæt ${i + 1} reps">
+        <input class="input num" inputmode="decimal" enterkeyhint="next" data-f="kg" data-s="${i}" value="${esc(fmt(s.kg))}" placeholder="${esc(fmt(s.hk ?? null))}" aria-label="Sæt ${i + 1} kg">
+        <input class="input num" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" data-f="reps" data-s="${i}" value="${s.reps ?? ''}" placeholder="${s.hr ?? ''}" aria-label="Sæt ${i + 1} reps">
         <button class="check ${s.done ? 'on' : ''}" data-act="check" data-s="${i}" aria-label="Sæt ${i + 1} gennemført" aria-pressed="${s.done}">${icon.check}</button>
       </div>`).join('')}
     </div>
@@ -93,7 +94,7 @@ function onClick(e) {
   if (act === 'check') return toggleSet(i);
   if (act === 'next' || act === 'prev') return update((d) => { d.active.idx += act === 'next' ? 1 : -1; });
   if (act === 'goto') return update((d) => { d.active.idx = Number(b.dataset.i); });
-  if (act === 'addset') return update((d) => { const l = d.active.items[a.idx].log; const p = l.at(-1); l.push({ kg: p?.kg ?? null, reps: p?.reps ?? null, done: false }); });
+  if (act === 'addset') return update((d) => { const l = d.active.items[a.idx].log; const p = l.at(-1); l.push({ kg: p?.kg ?? null, reps: p?.reps ?? null, hk: p?.hk ?? null, hr: p?.hr ?? null, done: false }); });
   if (act === 'delset') return update((d) => { d.active.items[a.idx].log.pop(); });
   if (act === 'deload') return update((d) => { d.active.items[a.idx].log.forEach((s) => { if (!s.done) s.kg = it.prog.kg; }); d.active.items[a.idx].prog = null; });
   if (act === 'swap') return openSwap(a.idx);
@@ -105,9 +106,12 @@ function onClick(e) {
 function toggleSet(i) {
   const a = getData().active;
   const set = a.items[a.idx].log[i];
-  if (!set.done && (set.kg == null || !set.reps)) {
+  // Tomme felter tager den grå værdi fra sidste gang, så et uændret sæt kun kræver ét tryk.
+  const kg = set.kg ?? set.hk ?? null;
+  const reps = set.reps || set.hr || null;
+  if (!set.done && (kg == null || !reps)) {
     toast('Skriv kg og reps først');
-    document.querySelector(`[data-s="${i}"][data-f="${set.kg == null ? 'kg' : 'reps'}"]`)?.focus();
+    document.querySelector(`[data-s="${i}"][data-f="${kg == null ? 'kg' : 'reps'}"]`)?.focus();
     return;
   }
   unlockAudio();
@@ -115,6 +119,7 @@ function toggleSet(i) {
   update((d) => {
     const it = d.active.items[d.active.idx];
     it.log[i].done = nowDone;
+    if (nowDone) { it.log[i].kg = kg; it.log[i].reps = reps; }
     const everything = d.active.items.every((x) => x.log.every((s) => s.done));
     if (nowDone && !everything) startRest(d.active, it.rest);
   });
