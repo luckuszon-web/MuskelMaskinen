@@ -150,18 +150,3 @@ input[type="date"].input, input[type="time"].input { -webkit-appearance: none; a
 .sheet-backdrop { bottom: auto; height: 100%; }
 .sheet { max-height: calc(100% - 24px); }
 
-/* Igangværende træning, over bundmenuen */
-.active-pill {
-  position: fixed; z-index: 21; left: 20px; right: 20px; bottom: calc(92px + var(--safe-b)); max-width: 520px; margin: 0 auto;
-  display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; text-decoration: none; color: var(--accent-ink);
-  background: var(--grad); box-shadow: 0 12px 30px -10px oklch(0.85 0.18 140 / 0.55); font-size: 14px; line-height: 1.25;
-}
-.active-pill[hidden] { display: none; }
-.active-pill .small { font-size: 12px; font-weight: 600; opacity: 0.8; }
-.active-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-ink); animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.3; } }
-body.has-active .view { padding-bottom: calc(190px + var(--safe-b)); }
-.s-title-btn { background: none; border: 0; color: inherit; cursor: pointer; min-height: 48px; padding: 0; }
-.ov-row { width: 100%; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
-.ov-row.cur strong { color: var(--accent); }
-.list .ov-row + .ov-row { border-top: 1px solid var(--border); }

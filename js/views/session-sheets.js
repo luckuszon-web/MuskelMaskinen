@@ -1,8 +1,7 @@
-// Bundark under et pas: byt øvelse, afslut og afbryd.
+// Bundark under et pas: byt øvelse, afslut (gem) og kassér.
 import { getData, update } from '../store.js';
 import { esc, openSheet, confirmSheet, toast } from '../ui.js';
-import { makeItem, finishSession, finishedSets, addExercise } from '../actions.js';
-import { mountPicker } from './exercise-picker.js';
+import { makeItem, finishSession, finishedSets } from '../actions.js';
 import { LIBRARY, libFind } from '../data/library.js';
 import { findLib } from './exercise-info.js';
 
@@ -42,30 +41,6 @@ function swap(idx, name, keep) {
   toast(`Byttet til ${name}`);
 }
 
-export function openAddExercise() {
-  const { close, el } = openSheet(`<h2>Tilføj øvelse</h2>
-    <form class="row gap"><input class="input grow" name="n" placeholder="Eget navn på øvelse" autocomplete="off"><button class="btn small primary">Tilføj</button></form>
-    <div class="stack" id="add-pk"></div>`,
-  (act, form, closeIt) => {
-    if (act !== 'submit' || !form.n.value.trim()) return;
-    closeIt();
-    addExercise(null, form.n.value.trim());
-  });
-  mountPicker(el.querySelector('#add-pk'), {
-    mode: 'pick',
-    onToggle: (id) => { close(); addExercise(LIBRARY.find((x) => x.id === id)); },
-  });
-}
-
-export async function removeCurrent() {
-  const a = getData().active;
-  if (!await confirmSheet({ title: `Fjern ${a.items[a.idx].name}?`, text: 'Kun fra dette pas.', ok: 'Fjern' })) return;
-  update((d) => {
-    d.active.items.splice(d.active.idx, 1);
-    d.active.idx = Math.max(0, Math.min(d.active.idx, d.active.items.length - 1));
-  });
-}
-
 export function openFinish() {
   const a = getData().active;
   const done = a.items.reduce((n, it) => n + finishedSets(it).length, 0);
@@ -86,23 +61,6 @@ export function openFinish() {
     const id = finishSession();
     sessionStorage.setItem('mm-just-finished', id);
     location.hash = `#/historik/${id}`;
-  });
-}
-
-/** Oversigt over passets øvelser: hop til en tidligere øvelse, eller tilføj en ny. */
-export function openOverview() {
-  const a = getData().active;
-  openSheet(`<h2>${a.items.length} øvelser</h2>
-    <div class="list">${a.items.map((it, i) => {
-      const n = finishedSets(it).length;
-      return `<button class="item plain ov-row ${i === a.idx ? 'cur' : ''}" data-act="go" data-i="${i}">
-        <span class="set-n">${i + 1}</span><span class="grow"><strong>${esc(it.name)}</strong><br><span class="muted small">${n} af ${it.log.length} sæt</span></span>
-        ${n && n >= it.log.length ? '<span class="pill good">Færdig</span>' : ''}</button>`;
-    }).join('')}</div>
-    <button class="btn" data-act="add">+ Tilføj øvelse</button>`,
-  (act, el, close) => {
-    if (act === 'go') { close(); update((d) => { d.active.idx = Number(el.dataset.i); }); }
-    if (act === 'add') { close(); openAddExercise(); }
   });
 }
 

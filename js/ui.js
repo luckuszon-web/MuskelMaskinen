@@ -23,6 +23,9 @@ export const icon = {
   plus: svg('<path d="M12 5v14M5 12h14"/>', 22),
   star: svg('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>', 22),
   pencil: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', 20),
+  more: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', 22),
+  chevdown: svg('<path d="m6 9 6 6 6-6"/>', 22),
+  timer: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', 18),
   minus: svg('<path d="M5 12h14"/>', 22),
   up: svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 18),
   down: svg('<path d="M12 5v14M5 12l7 7 7-7"/>', 18),
@@ -51,10 +54,37 @@ export function openSheet(html, onAct = () => {}) {
   const close0 = close;
   close = () => { vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit); close0(); };
   fit();
+  swipeDown(wrap.firstElementChild, () => close());
   document.body.append(wrap);
   const first = wrap.querySelector('[autofocus]');
   if (first) { first.focus(); first.select?.(); }
   return { close, el: wrap };
+}
+
+// Træk arket ned fra toppen (grebet eller overskriften) for at lukke det.
+function swipeDown(sheet, close) {
+  let y0 = null;
+  let dy = 0;
+  sheet.addEventListener('pointerdown', (e) => {
+    const top = e.clientY - sheet.getBoundingClientRect().top;
+    if (e.target.closest('button, input, textarea, a, select') || (top > 48 && !e.target.closest('.full-head'))) return;
+    y0 = e.clientY; dy = 0;
+    sheet.style.transition = 'none';
+  });
+  sheet.addEventListener('pointermove', (e) => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.clientY - y0);
+    sheet.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (y0 == null) return;
+    y0 = null;
+    sheet.style.transition = 'transform 0.2s';
+    sheet.style.transform = '';
+    if (dy > 90) close();
+  };
+  sheet.addEventListener('pointerup', end);
+  sheet.addEventListener('pointercancel', end);
 }
 
 export function confirmSheet({ title, text = '', ok = 'OK', cancel = 'Annullér' }) {

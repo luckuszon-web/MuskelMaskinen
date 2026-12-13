@@ -18,6 +18,12 @@ export function emptyData() {
     lastExport: null,
     lastFastH: null,
     favorites: [],
+    timers: [90, 180],
+    autoRest: true,
+    bubblePos: null,
+    notes: {},
+    bar: 20,
+    plates: [25, 20, 15, 10, 5, 2.5, 1.25],
   };
 }
 
@@ -43,6 +49,12 @@ export function normalize(d) {
       ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number')
         .map((w, i) => ({ id: w.id ?? `w${i}${w.date}`, date: w.date, time: w.time ?? null, kg: w.kg, fastH: w.fastH ?? null }))
       : [],
+    timers: Array.isArray(d.timers) && d.timers.length === 2 && d.timers.every((n) => n > 0) ? d.timers : base.timers,
+    autoRest: d.autoRest !== false,
+    notes: d.notes && typeof d.notes === 'object' && !Array.isArray(d.notes) ? d.notes : {},
+    bar: typeof d.bar === 'number' && d.bar >= 0 ? d.bar : base.bar,
+    plates: Array.isArray(d.plates) && d.plates.length && d.plates.every((n) => n > 0) ? d.plates : base.plates,
+    active: d.active && Array.isArray(d.active.items) ? d.active : null,
     favorites: Array.isArray(d.favorites) ? d.favorites.filter((x) => typeof x === 'string') : [],
     goals: { ...base.goals, ...(d.goals ?? {}) },
     advice: { ...base.advice, ...(d.advice ?? {}) },

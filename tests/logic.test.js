@@ -192,3 +192,17 @@ test('karakterer for alle øvelser og senest brugte', async () => {
   assert.deepEqual(r.map((x) => x.name), ['Squat', 'Pull-ups']);
   assert.equal(r[0].sets[0].kg, 65);
 });
+
+test('træningsvindue: tællede sæt, volumen, tid og estimeret tid tilbage', async () => {
+  const { totals, countedSets, fmtElapsed, etaSeconds } = await import('../js/lib/workout-stats.js');
+  const a = { items: [
+    { rest: 120, log: [{ kg: 60, reps: 8, done: true }, { kg: 60, reps: 8, typed: true }, { kg: null, reps: null, hk: 60, hr: 8 }, { kg: 30, reps: 8, done: true, w: true }] },
+    { rest: 60, log: [{ kg: null, reps: null }] },
+  ] };
+  assert.equal(countedSets(a.items[0]).length, 2); // opvarmning og grå hjælpetal tæller ikke
+  const t = totals(a);
+  assert.deepEqual([t.sets, t.reps, t.volume, t.exercises, t.planned], [2, 16, 960, 1, 4]);
+  assert.equal(etaSeconds(a), 160 + 100);
+  assert.equal(fmtElapsed(61_000), '1:01');
+  assert.equal(fmtElapsed(3_725_000), '1:02:05');
+});

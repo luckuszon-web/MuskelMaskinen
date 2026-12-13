@@ -3,6 +3,7 @@ import { getData, update, uid } from './store.js';
 import { prefillSets, progression } from './lib/training.js';
 import { todayKey } from './lib/format.js';
 import { slotFromLib } from './data/library.js';
+import { countedSets } from './lib/workout-stats.js';
 
 /** Et aktivt pas er en kopi af programmet (så ændringer i programmet ikke rører passet undervejs). */
 export function startSession(pass) {
@@ -24,24 +25,26 @@ export function makeItem(sessions, slot, name = slot.name) {
   };
 }
 
-/** Tilføj en øvelse til det aktive pas (fra biblioteket eller med eget navn) og gå til den. */
-export function addExercise(lib, name = null) {
+/** Tilføj øvelser til det aktive pas: [{ lib }] fra biblioteket eller [{ name }] med eget navn. Den første åbnes. */
+export function addExercises(list) {
   update((d) => {
-    const slot = lib ? slotFromLib(lib, uid()) : { id: uid(), lib: null, name, sets: 3, repMin: 8, repMax: 12, rest: 90, inc: 2.5, alts: [] };
-    d.active.items.push(makeItem(d.sessions, slot));
-    d.active.idx = d.active.items.length - 1;
+    const first = d.active.items.length;
+    for (const x of list) {
+      const slot = x.lib ? slotFromLib(x.lib, uid()) : { id: uid(), lib: null, name: x.name, sets: 3, repMin: 8, repMax: 12, rest: 90, inc: 2.5, alts: [] };
+      d.active.items.push(makeItem(d.sessions, slot));
+    }
+    d.active.idx = first;
   });
 }
 
-// Et sæt gemmes, hvis det er krydset af, eller hvis både kg og reps er skrevet ind (grå hjælpetal tæller ikke).
-export const finishedSets = (item) => item.log.filter((x) => x.reps > 0 && x.kg != null && (x.done || x.typed));
+export const finishedSets = countedSets;
 
 /** Gemmer passet med dato. Kun afkrydsede sæt kommer med. Returnerer id (eller null, hvis intet var taget). */
 export function finishSession() {
   const a = getData().active;
   if (!a) return null;
   const exercises = a.items
-    .map((it) => ({ name: it.name, slotId: it.slotId, repMin: it.repMin, repMax: it.repMax, sets: finishedSets(it).map(({ kg, reps }) => ({ kg, reps })) }))
+    .map((it) => ({ name: it.name, lib: it.lib ?? null, slotId: it.slotId, repMin: it.repMin, repMax: it.repMax, sets: finishedSets(it).map(({ kg, reps }) => ({ kg, reps })) }))
     .filter((e) => e.sets.length);
   let id = null;
   update((d) => {

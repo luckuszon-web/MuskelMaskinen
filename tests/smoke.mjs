@@ -20,6 +20,7 @@ await mkdir(shots, { recursive: true });
 const quick = process.argv.includes('--hurtig');
 const sizes = quick ? [['se', devices['iPhone SE']]] : [['se', devices['iPhone SE']], ['14', devices['iPhone 14']], ['pc', { viewport: { width: 1280, height: 800 } }]];
 const errors = [];
+process.on('exit', (code) => { if (code && errors.length) console.error('Fundet før fejlen:\n' + errors.join('\n')); });
 const browser = await chromium.launch();
 
 async function check(page, name, tag) {
@@ -41,22 +42,55 @@ for (const [tag, dev] of sizes) {
   await page.locator('.hero-title', { hasText: 'Pas' }).waitFor();
   await check(page, 'forside', tag);
 
+  // Træningsvinduet: åbner oven på appen, bundmenuen er synlig, − og + virker, ✓ starter timerboblen.
   await page.locator('.btn-hero').click();
-  await page.locator('.set').first().waitFor();
-  if (!(await page.locator('.last').innerText()).startsWith('Sidst:')) errors.push(`${tag}: mangler "Sidst"`);
-  await page.locator('[data-act="check"]').first().click();
-  await page.locator('#timer:not([hidden])').waitFor();
+  await page.locator('.wo .wset').first().waitFor();
+  if (!(await page.locator('.wo .last').innerText()).includes('Sidst:')) errors.push(`${tag}: mangler "Sidst"`);
+  if (!(await page.locator('#nav').isVisible())) errors.push(`${tag}: bundmenuen er skjult under træning`);
+  await page.locator('.wo-card.open .stp-b[data-f="kg"][data-d="1"][data-s="0"]').click();
+  await page.locator('.wo-card.open .stp-b[data-f="reps"][data-d="1"][data-s="0"]').click();
+  const kgv = await page.locator('.wo-card.open input[data-f="kg"][data-s="0"]').inputValue();
+  const repv = await page.locator('.wo-card.open input[data-f="reps"][data-s="0"]').inputValue();
+  if (kgv !== '85' || repv !== '8') errors.push(`${tag}: − og + gav ${kgv} kg × ${repv} (ventet 85 × 8)`);
+  await page.locator('.wo-card.open [data-act="check"]').first().click();
+  await page.locator('.bubble:not([hidden])').waitFor();
   await check(page, 'pas', tag);
-  await page.locator('.illu').click();
+  await page.locator('.wo-card.open [data-act="info"]').click();
   await page.locator('.illu-large img').first().waitFor();
   await check(page, 'tegning', tag);
   await page.locator('.sheet [data-act="close"]').last().click();
-  await page.locator('[data-act="swap"]').click();
+  await page.locator('.wo-card.open [data-act="more"]').click();
+  await page.locator('.sheet [data-act="swap"]').click();
   await check(page, 'byt', tag);
   await page.locator('.sheet-backdrop').click({ position: { x: 10, y: 10 } });
-  await page.locator('[data-act="next"]').click();
-  await page.locator('[data-act="check"]').first().click();
-  await page.locator('.s-top [data-act="finish"]').click();
+  // Quick-timer: start, træk boblen til venstre kant, stop via menuen.
+  await page.locator('[data-quick="90"]').click();
+  await page.locator('.bubble .bubble-t', { hasText: '1:30' }).waitFor();
+  const bb = await page.locator('.bubble').boundingBox();
+  await page.mouse.move(bb.x + 36, bb.y + 36);
+  await page.mouse.down();
+  await page.mouse.move(60, 300, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(350);
+  if ((await page.locator('.bubble').boundingBox()).x > 20) errors.push(`${tag}: timerboblen lagde sig ikke mod venstre kant`);
+  await page.locator('.bubble').click();
+  await page.locator('.bubble-menu [data-b="stop"]').click();
+  await page.locator('.bubble').waitFor({ state: 'hidden' });
+  // Minimér, åbn igen fra mini-bjælken, og swipe ned.
+  await page.locator('.wo [data-act="min"]').click();
+  await page.locator('.wo-mini').waitFor();
+  await page.locator('.wo-mini').click();
+  await page.locator('.wo').waitFor();
+  const hb = await page.locator('.wo-head .wo-title').boundingBox();
+  await page.mouse.move(hb.x + 10, hb.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(hb.x + 10, hb.y + 200, { steps: 8 });
+  await page.mouse.up();
+  await page.locator('.wo-mini').waitFor();
+  await page.locator('#nav a.live').click();
+  await page.locator('.wo-card[data-i="1"] [data-act="toggle"]').click();
+  await page.locator('.wo-card[data-i="1"].open [data-act="check"]').first().click();
+  await page.locator('.wo [data-act="finish"]').click();
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();
   await check(page, 'afsluttet', tag);
@@ -73,8 +107,8 @@ for (const [tag, dev] of sizes) {
   await page.goto(base + '#/');
   await page.locator('.hero-title', { hasText: 'Upper' }).waitFor();
   await page.locator('.btn-hero').click();
-  await page.getByText('Bænkpres').first().waitFor();
-  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.wo-card', { hasText: 'Bænkpres' }).first().waitFor();
+  await page.locator('.wo [data-act="finish"]').click();
   await page.locator('.sheet [data-act="discard"]').click();
   await page.locator('.sheet [data-act="yes"]').click();
   // Vælg program direkte på forsiden.
@@ -105,11 +139,11 @@ for (const [tag, dev] of sizes) {
   await page.locator('[data-act="save"]').click();
   await page.locator('.hero-title', { hasText: 'Testprogram' }).waitFor();
   await page.locator('.btn-hero').click();
-  await page.locator('.illu').click();
+  await page.locator('.wo-card.open [data-act="info"]').click();
   await page.locator('.sheet .tips').waitFor();
   await check(page, 'pas-info', tag);
   await page.locator('.sheet [data-act="close"]').last().click();
-  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.wo [data-act="finish"]').click();
   await page.locator('.sheet [data-act="discard"]').click();
   await page.locator('.sheet [data-act="yes"]').click();
 
@@ -119,12 +153,13 @@ for (const [tag, dev] of sizes) {
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.locator('#update').waitFor({ state: 'visible' });
   await check(page, 'opdatering', tag);
-  await Promise.all([page.waitForURL(/\?v=ny/), page.locator('#update button').click()]);
+  await Promise.all([page.waitForURL(/\?v=ny/, { waitUntil: 'commit' }), page.locator('#update button').click()]);
   // Ved start med en gammel kopi opdaterer appen sig selv én gang, og viser så beskeden (ingen løkke).
+  await page.waitForLoadState();
   await page.goto(base + '#/historik');
   await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
-  await page.waitForURL(/\?v=ny/);
+  await page.reload({ waitUntil: 'commit' }).catch(() => {}); // appen skifter selv adresse midt i genindlæsningen
+  await page.waitForURL(/\?v=ny/, { waitUntil: 'commit' });
   await page.locator('#update').waitFor({ state: 'visible' });
   await page.unroute('**/version.json*');
 
@@ -139,30 +174,33 @@ for (const [tag, dev] of sizes) {
   // Fri træning: tilføj øvelse fra biblioteket, tag et sæt, gem, ret og slet.
   await page.goto(base + '#/');
   await page.locator('[data-p="FRI"]').click();
-  await page.getByText('Træn uden program').waitFor();
+  await page.getByText('Tilføj din første øvelse').waitFor();
   await check(page, 'fri-tom', tag);
-  await page.locator('[data-act="add"]').first().click();
+  await page.locator('.wo-empty [data-act="add"]').click();
   await page.locator('.sheet [data-toggle="squat"]').first().click();
-  await page.locator('.set').first().waitFor();
-  await page.locator('[data-act="check"]').first().click();
-  await page.locator('[data-act="add"]').first().click();
+  await page.locator('.sheet [data-toggle="baenkpres"]').first().click();
+  await page.locator('.sheet [data-act="addsel"]', { hasText: 'Tilføj 2 øvelser' }).waitFor();
+  await check(page, 'tilfoej', tag);
+  await page.locator('.sheet [data-act="addsel"]').click();
+  await page.locator('.wo-card').nth(1).waitFor();
+  // Vælgeren kan altid lukkes.
+  await page.locator('.wo-addmore').click();
+  await page.locator('.sheet [data-act="close"]').click();
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await page.locator('.wo-addmore').click();
   await page.locator('.sheet input[name=n]').fill('Kettlebell swing');
-  await page.locator('.sheet .btn.primary').click();
-  await page.locator('h1', { hasText: 'Kettlebell swing' }).waitFor();
-  await page.locator('[data-f="kg"]').first().fill('16');
-  await page.locator('[data-f="reps"]').first().fill('15');
-  // Tilbage til en tidligere øvelse via oversigten, og ud til menuerne med fanen "Igangværende træning".
-  await page.locator('[data-act="overview"]').click();
-  await page.locator('.sheet [data-act="go"][data-i="0"]').click();
-  await page.locator('h1', { hasText: 'Squat' }).waitFor();
-  await page.locator('.s-top a[href="#/"]').click();
-  await page.locator('.btn-hero', { hasText: 'Fri træning' }).waitFor();
-  await page.goto(base + '#/historik');
-  await page.locator('.active-pill').waitFor();
+  await page.locator('.sheet form[data-own] button').click();
+  await page.locator('.wo-card.open', { hasText: 'Kettlebell swing' }).waitFor();
+  await page.locator('.wo-card.open input[data-f="kg"]').first().fill('16');
+  await page.locator('.wo-card.open input[data-f="reps"]').first().fill('15');
+  // Tilbage til en tidligere øvelse, og ud i appen med bundmenuen, mens passet kører.
+  await page.locator('.wo-card[data-i="0"] [data-act="toggle"]').click();
+  await page.locator('.wo-card[data-i="0"].open [data-act="check"]').first().click();
+  await page.locator('#nav a[href="#/historik"]').click();
+  await page.locator('.wo-mini').waitFor();
   await check(page, 'igang-fane', tag);
-  await page.locator('.active-pill').click();
-  await page.locator('h1', { hasText: 'Squat' }).waitFor();
-  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.wo-mini').click();
+  await page.locator('.wo [data-act="finish"]').click();
   await page.getByText('2 af').first().waitFor();
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();

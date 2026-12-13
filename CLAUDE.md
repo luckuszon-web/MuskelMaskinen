@@ -10,7 +10,7 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   kun til primære handlinger og progressionsmærker. Touch-flader mindst 48 px, sæt-knapper 64 px. Store tal.
 - **Premium-design (som BudgetBunkeren):** `css/base.css` (tokens i OKLCH, fonte Manrope + Sora fra `fonts/`, glød bag siden,
   indgangsanimation når `.view` har klassen `enter`, som `main.js` kun sætter ved sideskift), `css/components.css` (kort med
-  lys kant og skygge, knapper, ark, glas-bundmenu, ring), `css/views.css` (forside-hero, statkort, pas, vægt). Ikoner i `ui.js`
+  lys kant og skygge, knapper, ark, glas-bundmenu, ring), `css/views.css` (forside-hero, statkort, vægt, galleri), `css/workout.css` (træningsvinduet, boblen). Ikoner i `ui.js`
   (ingen emoji i UI), `ring()` til fremskridt, `sparkline()`/`lineChart({area:true})` i `chart.js`. SVG-farver via `style`.
 - **Teknik:** vanilla ES-moduler, ingen build, ingen afhængigheder i appen. GitHub Pages fra roden af `main`.
   Data kun i `localStorage` (nøgle `muskelmaskinen:v1`), ingen login, ingen server. Backup = eksport/import af JSON.
@@ -19,7 +19,21 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
     `bodyweight.js` (7-dages snit, ugentlig ændring, kalorieråd), `format.js` (dansk tal/dato), `chart.js` (SVG), `device.js` (Wake Lock, lyd, vibration).
   - `js/store.js` eneste sted der læser/skriver data. `update()` gemmer og tegner igen; `updateQuiet()` gemmer uden at tegne (mens der skrives).
   - `js/actions.js` start/afslut pas, log vægt. `js/views/*` én fil pr. skærm, hver under 200 linjer.
-  - Et aktivt pas (`data.active`) er en kopi af programmet; pausetimerens sluttid gemmes i det, så intet går tabt ved genindlæsning.
+  - Et aktivt pas (`data.active`) er en kopi af programmet; timerens sluttid (`active.timer`) gemmes i det, så intet går tabt ved genindlæsning.
+- **Træningsvinduet (`js/workout/`):** træningen er et vindue oven på appen, bundmenuen er altid synlig.
+  `panel.js` (stort vindue ned til bundmenuen med greb, Minimér og swipe ned; mini-bjælke over bundmenuen; faner Øvelser/Overblik;
+  `#/pas` åbner det oven på forsiden; første fane hedder "Træning" med tid, når et pas kører), `cards.js` (øvelseskort, ét åbent =
+  `active.idx`, -1 = alle lukket), `stepper.js` (− og + med hold-for-gentag; kg i øvelsens `inc`), `menu.js` (⋯: byt, info, flyt,
+  supersæt, fjern), `add.js` (fuld vælger med Luk og multivalg), `bubble.js` (flydende timerboble, trækkes og lægger sig mod kanten,
+  `data.bubblePos`; quick-timere `data.timers`, auto-pause ved ✓ `data.autoRest`), `notes.js` (`data.notes[navn]`), `overview.js`.
+  Beregninger i `js/lib/workout-stats.js` (rene funktioner, testet).
+  Sæt: tomme felter viser sidste gangs tal gråt (`hk`/`hr`); ✓ på et tomt sæt bruger de grå tal. Et sæt gemmes, når det er krydset af
+  eller kg og reps er skrevet ind (`typed`). Opvarmningssæt (`w`) tæller aldrig i sæt, volumen, progression eller rekorder.
+  Fri træning: pas-nøglen `FRI` (`FREE` i `programs.js`). Arkene (`openSheet`) følger tastaturet (visualViewport) og lukkes med swipe ned.
+- **Øvelser:** favoritter `data.favorites` (bibliotek-id'er) og "Senest brugt" (`recentExercises`) øverst i vælgeren.
+  Karakterer i `js/data/ratings.js` [sværhedsgrad, effektivitet] 1 til 5 (testen kræver en for hver øvelse).
+  Gemte pas kan rettes i `session-detail.js` ("Ret"). Backup-påmindelse på forsiden efter 14 dage; data forsvinder, hvis Safaris websitedata slettes.
+  Thumbnails: `img` placeres absolut i kassen (Safari giver ellers 100 % højde i grid forkert). Tegninger skal være lyse streger uden baggrund.
   - "Sidst"-værdier og progression slås op på øvelsens **navn** (så Pull-ups og Pull-downs har hver sin historik).
 - **Programmer:** `PROGRAMS` i `js/program.js` (Helkrop A/B, Upper/Lower UP/LO, Push/Pull PU/PL). Øvelser pr. pas i
   `data.program[nøgle]`, valgt program i `data.activeProgram`. Næste pas = det efter seneste pas fra samme program.
