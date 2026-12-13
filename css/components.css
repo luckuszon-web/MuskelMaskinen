@@ -1,0 +1,149 @@
+/* Fælles komponenter: kort, knapper, felter, mærker, faner, lister, menu, ark og beskeder. */
+.card {
+  position: relative; background-color: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+  background-image: linear-gradient(180deg, var(--card-hi), transparent 120px);
+  box-shadow: inset 0 1px 0 var(--card-edge), var(--shadow);
+}
+.card.link { display: block; text-decoration: none; transition: transform 0.2s var(--ease), border-color 0.2s; }
+.card.link.row { display: flex; }
+.card.link:active { transform: scale(0.985); }
+.card.tight { padding: 14px 16px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1;
+  min-height: 54px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--border-strong);
+  background: var(--card-2); color: var(--text); font-weight: 700; font-size: 16px; letter-spacing: -0.01em;
+  cursor: pointer; text-decoration: none; touch-action: manipulation;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05);
+  transition: transform 0.15s var(--ease), background-color 0.15s, box-shadow 0.2s, opacity 0.15s;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn.primary {
+  background: var(--grad); color: var(--accent-ink); border-color: transparent;
+  box-shadow: 0 10px 26px -10px oklch(0.85 0.18 140 / 0.7), inset 0 1px 0 oklch(1 0 0 / 0.35);
+}
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.small { min-height: 46px; font-size: 15px; padding: 0 14px; flex: 0 0 auto; border-radius: 14px; }
+.btn.icon { flex: 0 0 auto; width: 48px; min-height: 48px; padding: 0; border-radius: 14px; }
+.btn[disabled] { opacity: 0.4; }
+.stack > .btn, .sheet > .btn, .sheet .stack > .btn, .s-bottom > .btn { display: flex; width: 100%; }
+.linkbtn {
+  display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--muted);
+  min-height: 48px; padding: 0 4px; cursor: pointer; font-weight: 600; text-decoration: none;
+}
+.linkbtn:active { color: var(--text); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.input {
+  width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border-strong);
+  background: oklch(0.13 0.012 255); color: var(--text); font-size: 17px; font-weight: 600; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder { color: var(--faint); font-weight: 500; }
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.input.num { text-align: center; font-size: 24px; padding: 0 4px; }
+.input.num.sm { font-size: 18px; min-height: 48px; }
+input[type="date"].input, input[type="time"].input { -webkit-appearance: none; appearance: none; text-align: left; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; border: 1px solid var(--accent-line);
+}
+.badge.outline { background: oklch(1 0 0 / 0.03); color: var(--text); border-color: var(--border-strong); font-weight: 600; }
+.badge.col { flex-direction: column; align-items: flex-start; border-radius: 16px; gap: 10px; padding: 12px 14px; }
+.badge.pr { border-color: var(--accent-line); color: var(--accent); background: var(--accent-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border-strong);
+  background: oklch(1 0 0 / 0.03); color: var(--muted); font-weight: 650; cursor: pointer; transition: all 0.15s var(--ease);
+}
+.chip.on { background: var(--grad); border-color: transparent; color: var(--accent-ink); }
+
+.seg { display: flex; background: oklch(0.12 0.012 255); border: 1px solid var(--border); border-radius: 16px; padding: 4px; gap: 4px; }
+.seg button {
+  flex: 1; min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted);
+  font-weight: 700; font-size: 15px; white-space: nowrap; padding: 0 6px; cursor: pointer; transition: all 0.2s var(--ease);
+}
+.seg button.on { background: var(--card-2); color: var(--text); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07), 0 4px 12px -6px oklch(0 0 0 / 0.6); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li + li { border-top: 1px solid var(--border); }
+.list a, .list .item { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; text-decoration: none; }
+.list svg { color: var(--faint); flex: 0 0 auto; }
+.plain { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; font-size: 16px; }
+.pass-tag {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font: 700 14px var(--display); border: 1px solid var(--accent-line);
+}
+.icon-tile {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+/* Bundmenu: svævende glas med en lysende "pille" bag den aktive fane */
+.nav {
+  position: fixed; z-index: 20; left: 12px; right: 12px; bottom: calc(10px + var(--safe-b));
+  max-width: 536px; margin: 0 auto; display: flex; gap: 2px; padding: 6px;
+  background: oklch(0.2 0.014 255 / 0.78); border: 1px solid var(--border-strong); border-radius: 24px;
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 18px 40px -12px oklch(0 0 0 / 0.7), inset 0 1px 0 oklch(1 0 0 / 0.06);
+}
+.nav[hidden] { display: none; }
+.nav a {
+  flex: 1; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 700; color: var(--faint); text-decoration: none; border-radius: 18px; transition: color 0.2s, background-color 0.2s;
+}
+.nav a svg { width: 22px; height: 22px; }
+.nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+/* Bundark glider op med et greb øverst */
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: oklch(0 0 0 / 0.6); display: flex; align-items: flex-end; justify-content: center;
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade-in 0.2s ease both;
+}
+.sheet {
+  width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--border-strong); border-bottom: 0;
+  border-radius: 28px 28px 0 0; padding: 26px 18px calc(22px + var(--safe-b));
+  box-shadow: 0 -20px 50px -20px oklch(0 0 0 / 0.8), inset 0 1px 0 oklch(1 0 0 / 0.06);
+  animation: sheet-in 0.38s var(--ease) both; position: relative;
+}
+.sheet::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--border-strong); }
+.sheet > * + * { margin-top: 16px; }
+
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0); } }
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 26px); transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 13px 18px; border-radius: 16px;
+  background: oklch(0.26 0.016 255 / 0.92); color: var(--text); font-weight: 700; border: 1px solid var(--border-strong);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 16px 40px -14px oklch(0 0 0 / 0.8);
+  animation: toast-in 0.35s var(--ease) both;
+}
+.toast::before { content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+.update { position: fixed; z-index: 70; left: 12px; right: 12px; top: calc(10px + var(--safe-t)); display: flex; justify-content: center; }
+.update[hidden] { display: none; }
+.update-bar {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border: 0; border-radius: 999px; overflow: hidden;
+  background: var(--grad); color: var(--accent-ink); font-weight: 800; font-size: 15px; white-space: nowrap; max-width: 100%; cursor: pointer;
+  box-shadow: 0 12px 30px -8px oklch(0.85 0.18 140 / 0.6);
+}
+.update-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-ink); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+/* Grafer */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+@keyframes draw { from { stroke-dashoffset: var(--len, 1200); } }
+.view.enter .chart .draw { stroke-dasharray: var(--len, 1200); animation: draw 1.1s var(--ease) both; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+/* Ring (fx pas denne uge og pausetimer) */
+.ring { position: relative; flex: 0 0 auto; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring .ring-val { position: relative; text-align: center; line-height: 1; }
+@keyframes ring-in { from { stroke-dashoffset: var(--c); } }
+.view.enter .ring .arc { animation: ring-in 1s var(--ease) both; }
+.view.enter .spark .draw { stroke-dasharray: 1000; animation: draw 1.1s var(--ease) both; }

@@ -23,7 +23,7 @@ const errors = [];
 const browser = await chromium.launch();
 
 async function check(page, name, tag) {
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(700);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (over > 0) errors.push(`${tag}/${name}: ${over}px vandret overløb`);
   await page.screenshot({ path: join(shots, `${tag}-${name}.png`), fullPage: false });
@@ -38,7 +38,7 @@ for (const [tag, dev] of sizes) {
   await page.addInitScript((d) => { if (!localStorage.getItem('muskelmaskinen:v1')) localStorage.setItem('muskelmaskinen:v1', JSON.stringify(d)); }, demoData());
 
   await page.goto(base);
-  await page.getByText('Start Pas').waitFor();
+  await page.locator('.hero-title', { hasText: 'Pas' }).waitFor();
   await check(page, 'forside', tag);
 
   await page.locator('.btn-hero').click();
@@ -71,14 +71,14 @@ for (const [tag, dev] of sizes) {
   await page.locator('[data-prog="ul"]').click();
   await check(page, 'programmer', tag);
   await page.goto(base + '#/');
-  await page.getByText('Start Upper').waitFor();
+  await page.locator('.hero-title', { hasText: 'Upper' }).waitFor();
   await page.locator('.btn-hero').click();
   await page.getByText('Bænkpres').first().waitFor();
   await page.locator('[data-act="discard"]').click();
   await page.locator('.sheet [data-act="yes"]').click();
   // Vælg program direkte på forsiden.
   await page.locator('.prog-seg [data-prog="pp"]').click();
-  await page.getByText('Start Push').waitFor();
+  await page.locator('.hero-title', { hasText: 'Push' }).waitFor();
   await check(page, 'forside-program', tag);
   await page.goto(base + '#/program/PL');
   await page.locator('h1', { hasText: 'Pull' }).waitFor();
@@ -102,7 +102,7 @@ for (const [tag, dev] of sizes) {
   await page.locator('.sheet .bodymap').waitFor();
   await page.locator('.sheet [data-act="close"]').last().click();
   await page.locator('[data-act="save"]').click();
-  await page.getByText('Start Testprogram').waitFor();
+  await page.locator('.hero-title', { hasText: 'Testprogram' }).waitFor();
   await page.locator('.btn-hero').click();
   await page.locator('.illu').click();
   await page.locator('.sheet .tips').waitFor();
@@ -136,9 +136,15 @@ for (const [tag, dev] of sizes) {
 
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
-  await page.locator('#w-kg').fill('75,4');
+  await page.locator('#w-kg').fill('75,3');
+  await page.locator('.sheet [data-act="step"][data-d="0.1"]').click();
+  await page.locator('#w-time').fill('18:30');
+  await page.locator('.sheet [data-act="fast"][data-h="1.5"]').click();
+  await check(page, 'vaegt-log', tag);
   await page.locator('.sheet .btn.primary').click();
   await page.getByText('75,4 kg').first().waitFor();
+  await page.getByText('18:30 · spist 1 til 2 t før').first().waitFor();
+  await check(page, 'vaegt-efter', tag);
   await ctx.close();
 }
 

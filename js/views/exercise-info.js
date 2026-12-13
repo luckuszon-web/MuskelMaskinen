@@ -1,6 +1,6 @@
 // Info om en øvelse: tegning, muskelkort, forklaring og hvad man skal være opmærksom på.
 // Bruges på galleriets detaljeside og som bundark, når man trykker på tegningen i et pas eller program.
-import { esc, openSheet } from '../ui.js';
+import { esc, icon, openSheet } from '../ui.js';
 import { libById, libFind } from '../data/library.js';
 import { MUSCLES } from '../data/muscles.js';
 import { bodyMap } from '../lib/bodymap.js';
@@ -35,7 +35,7 @@ export function exerciseInfoHtml(name, libId = null) {
 
 export function openExerciseInfo(name, libId = null) {
   const e = findLib(name, libId);
-  openSheet(`<div class="row between gap"><h2>${esc(e?.name ?? name)}</h2><button class="btn icon ghost" data-act="close" aria-label="Luk">✕</button></div>
+  openSheet(`<div class="row between gap"><h2>${esc(e?.name ?? name)}</h2><button class="btn icon ghost" data-act="close" aria-label="Luk">${icon.x}</button></div>
     ${exerciseInfoHtml(name, libId)}
     <button class="btn" data-act="close">Luk</button>`, (act, _el, close) => { if (act === 'close') close(); });
 }

@@ -31,12 +31,12 @@ export function render(root) {
     <div class="ex-head">
       <div class="grow stack-s">
         <h1>${esc(it.name)}</h1>
-        <p class="muted">${it.sets} sæt · ${it.repMin} til ${it.repMax} reps · pause ${fmtClock(it.rest)}</p>
+        <div class="ex-meta"><span class="pill">${it.sets} sæt</span><span class="pill">${it.repMin} til ${it.repMax} reps</span><span class="pill">${icon.clock} ${fmtClock(it.rest)}</span></div>
         <button class="btn small" data-act="swap">${icon.swap}<span>Byt øvelse</span></button>
       </div>
       ${illustrationThumb(it.name, 'illu', it.lib)}
     </div>
-    <p class="last">${last ? `Sidst: <strong>${esc(formatSets(last.sets))}</strong>` : 'Første gang. Find en vægt, du kan tage i intervallet.'}</p>
+    <p class="last">${icon.history}<span>${last ? `Sidst: <strong>${esc(formatSets(last.sets))}</strong>` : 'Første gang. Find en vægt, du kan tage i intervallet.'}</span></p>
     ${badge(it)}
     <div class="sets">
       <div class="set-head"><span></span><span>kg</span><span>reps</span><span></span></div>

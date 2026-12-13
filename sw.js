@@ -1,8 +1,8 @@
 // Service worker: appen virker uden net i fitnesscentret.
 // Netværk først (så opdateringer altid kommer med), ellers den gemte kopi.
-const CACHE = 'mm-v6';
+const CACHE = 'mm-v7';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-180.png',
+  './', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/components.css', 'css/views.css', 'fonts/manrope.woff2', 'fonts/sora.woff2', 'icons/icon.svg', 'icons/icon-180.png',
   'js/main.js', 'js/update.js', 'js/version.js', 'js/store.js', 'js/program.js', 'js/ui.js', 'js/actions.js',
   'js/lib/format.js', 'js/lib/training.js', 'js/lib/bodyweight.js', 'js/lib/chart.js', 'js/lib/device.js',
   'js/views/home.js', 'js/views/session.js', 'js/views/session-timer.js', 'js/views/session-sheets.js',

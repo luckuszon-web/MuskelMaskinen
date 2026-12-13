@@ -16,6 +16,7 @@ export function emptyData() {
     advice: { snoozeUntil: null, log: [] },
     active: null,
     lastExport: null,
+    lastFastH: null,
   };
 }
 
@@ -37,7 +38,10 @@ export function normalize(d) {
     customPrograms: custom,
     activeProgram: [...PROGRAMS, ...custom].some((p) => p.id === d.activeProgram) ? d.activeProgram : 'helkrop',
     sessions: Array.isArray(d.sessions) ? d.sessions.filter((s) => s && s.id && s.date && Array.isArray(s.exercises)) : [],
-    weights: Array.isArray(d.weights) ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number') : [],
+    weights: Array.isArray(d.weights)
+      ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number')
+        .map((w, i) => ({ id: w.id ?? `w${i}${w.date}`, date: w.date, time: w.time ?? null, kg: w.kg, fastH: w.fastH ?? null }))
+      : [],
     goals: { ...base.goals, ...(d.goals ?? {}) },
     advice: { ...base.advice, ...(d.advice ?? {}) },
   };

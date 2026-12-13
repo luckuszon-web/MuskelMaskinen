@@ -22,6 +22,6 @@ export function demoData() {
     n++;
   }
   const weights = [];
-  for (let d = end - 55; d <= end; d++) if (d % 3 !== 0) weights.push({ date: keyFromDay(d), kg: Math.round((72 + (d - end + 55) * 0.05 + Math.sin(d) * 0.4) * 10) / 10 });
+  for (let d = end - 55; d <= end; d++) if (d % 3 !== 0) weights.push({ id: `w${d}`, date: keyFromDay(d), time: '07:30', fastH: 10, kg: Math.round((72 + (d - end + 55) * 0.05 + Math.sin(d) * 0.4) * 10) / 10 });
   return { schema: 1, program, sessions, weights, goals: { kcal: 3000, protein: 145 }, advice: { snoozeUntil: null, log: [] }, active: null, lastExport: null };
 }

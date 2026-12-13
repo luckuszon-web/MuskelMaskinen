@@ -4,6 +4,13 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 const svg = (d, size = 24) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const icon = {
   dumbbell: svg('<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>'),
+  trophy: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>', 20),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 20),
+  history: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>', 20),
+  meal: svg('<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3"/>', 20),
+  flame: svg('<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z"/>', 20),
+  target: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', 20),
+  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 22),
   home: svg('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'),
   scale: svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9a5 5 0 0 1 8 0"/><path d="m12 9 1.5-2"/>'),
   list: svg('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
@@ -14,6 +21,7 @@ export const icon = {
   right: svg('<path d="m9 18 6-6-6-6"/>'),
   x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>', 22),
+  minus: svg('<path d="M5 12h14"/>', 22),
   up: svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 18),
   down: svg('<path d="M12 5v14M5 12l7 7 7-7"/>', 18),
   trash: svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>', 20),
@@ -53,4 +61,16 @@ export function toast(msg) {
   t.textContent = msg;
   document.body.append(t);
   setTimeout(() => t.remove(), 2600);
+}
+
+/** Ring med fremskridt (0 til 1). Indholdet vises i midten. */
+export function ring(frac, size = 84, inner = '', width = 8) {
+  const r = (size - width) / 2;
+  const c = 2 * Math.PI * r;
+  const off = c * (1 - Math.max(0, Math.min(1, frac)));
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">
+    <defs><linearGradient id="rg${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient></defs>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" style="fill:none;stroke:oklch(1 0 0 / 0.08);stroke-width:${width}"/>
+    <circle class="arc" cx="${size / 2}" cy="${size / 2}" r="${r}" style="fill:none;stroke:url(#rg${size});stroke-width:${width};stroke-linecap:round;stroke-dasharray:${c};stroke-dashoffset:${off};--c:${c}"/>
+  </svg><div class="ring-val">${inner}</div></div>`;
 }

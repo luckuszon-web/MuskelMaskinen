@@ -43,10 +43,14 @@ export function finishSession() {
   return id;
 }
 
-export function logWeight(date, kg) {
+/** Gem en vægtmåling. Med id rettes en eksisterende; ellers tilføjes en ny (flere pr. dag er tilladt). */
+export function logWeight({ id = null, date, time = null, kg, fastH = null }) {
   update((d) => {
-    d.weights = d.weights.filter((w) => w.date !== date);
-    d.weights.push({ date, kg });
-    d.weights.sort((a, b) => (a.date < b.date ? -1 : 1));
+    const entry = { id: id ?? uid(), date, time, kg, fastH };
+    d.weights = d.weights.filter((w) => w.id !== entry.id);
+    d.weights.push(entry);
+    const key = (w) => `${w.date} ${w.time ?? '00:00'}`;
+    d.weights.sort((a, b) => (key(a) < key(b) ? -1 : 1));
+    d.lastFastH = fastH;
   });
 }

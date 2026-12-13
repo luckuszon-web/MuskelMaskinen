@@ -1,54 +1,75 @@
-// Forside: start næste pas, pas denne uge, kropsvægt og hurtig vægtlogning.
+// Forside: næste pas som hero, ugering, vægtkurve og hurtig vægtlogning.
 import { getData, update } from '../store.js';
-import { esc, icon } from '../ui.js';
+import { esc, icon, ring } from '../ui.js';
 import { fmt, fmt1, fmtSigned, todayKey, dayNum } from '../lib/format.js';
 import { nextPass, sessionsThisWeek, progression } from '../lib/training.js';
-import { avg7, weeklyChange } from '../lib/bodyweight.js';
+import { avg7, weeklyChange, series, gainStatus } from '../lib/bodyweight.js';
+import { sparkline } from '../lib/chart.js';
 import { startSession } from '../actions.js';
 import { programById, passName, allPrograms } from '../programs.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
+
+const greeting = (h) => (h < 5 ? 'God nat' : h < 10 ? 'God morgen' : h < 17 ? 'God eftermiddag' : 'God aften');
+const minutes = (slots) => Math.max(5, Math.round(slots.reduce((m, s) => m + s.sets * (s.rest + 40), 0) / 60 / 5) * 5);
+
+function hero(d, pass, others) {
+  if (d.active) {
+    const a = d.active;
+    return `<a class="btn-hero" href="#/pas"><span class="hero-kicker">I gang</span>
+      <span class="hero-title">${esc(passName(a.pass))}</span>
+      <span class="hero-list">Næste: ${esc(a.items[a.idx]?.name ?? '')}</span>
+      <span class="hero-foot"><span class="hero-meta"><span>Øvelse ${a.idx + 1} af ${a.items.length}</span></span><span class="hero-go">${icon.arrow}</span></span></a>`;
+  }
+  const slots = d.program[pass];
+  return `<button class="btn-hero" data-act="start" data-p="${pass}"><span class="hero-kicker">Næste pas</span>
+      <span class="hero-title">${esc(passName(pass))}</span>
+      <span class="hero-list">${slots.map((s) => esc(s.name)).join(' · ')}</span>
+      <span class="hero-foot"><span class="hero-meta"><span>${slots.length} øvelser</span><span>ca. ${minutes(slots)} min</span></span><span class="hero-go">${icon.arrow}</span></span></button>
+    ${others.length ? `<div class="row" style="justify-content:flex-end;flex-wrap:wrap">${others.map((k) => `<button class="linkbtn" data-act="start" data-p="${k}">Tag ${esc(passName(k))} i stedet</button>`).join('')}</div>` : ''}`;
+}
 
 export function render(root) {
   const d = getData();
   const prog = programById(d.activeProgram);
   const keys = prog.passes.map((p) => p.key);
   const pass = nextPass(d.sessions, keys);
-  const others = keys.filter((k) => k !== pass);
   const week = sessionsThisWeek(d.sessions);
   const today = dayNum(todayKey());
   const avg = avg7(d.weights, today);
   const change = weeklyChange(d.weights, today);
-  const todays = d.weights.find((w) => w.date === todayKey());
-  const ups = d.program[pass].map((s) => ({ s, p: progression(d.sessions, s) })).filter((x) => x.p?.type === 'up');
+  const st = gainStatus(change);
+  const loggedToday = d.weights.some((w) => w.date === todayKey());
+  const ups = d.active ? [] : d.program[pass].map((s) => ({ s, p: progression(d.sessions, s) })).filter((x) => x.p?.type === 'up');
+  const now = new Date();
+  const dateTxt = now.toLocaleDateString('da-DK', { weekday: 'long', day: 'numeric', month: 'long' });
 
   root.innerHTML = `
-  <div class="brand"><img src="icons/icon.svg" alt="">MuskelMaskinen</div>
+  <header class="home-head"><div><div class="date">${esc(dateTxt)}</div><h1>${greeting(now.getHours())}</h1></div>
+    <a class="brand-mark" href="#/indstillinger" aria-label="Indstillinger"><img src="icons/icon.svg" alt=""></a></header>
   <div class="stack">
-    ${d.active
-      ? `<a class="btn-hero" href="#/pas"><strong>Fortsæt ${esc(passName(d.active.pass))}</strong><span>Øvelse ${d.active.idx + 1} af ${d.active.items.length}</span></a>`
-      : `<div class="seg prog-seg" role="radiogroup" aria-label="Vælg program">${allPrograms().map((p) =>
-          `<button role="radio" aria-checked="${p.id === prog.id}" data-prog="${p.id}" class="${p.id === prog.id ? 'on' : ''}">${esc(p.name.replace(/ \/ /g, '/'))}</button>`).join('')}</div>
-        <button class="btn-hero" data-act="start" data-p="${pass}"><strong>Start ${esc(passName(pass))}</strong>
-          <span>${d.program[pass].map((s) => esc(s.name)).join(' · ')}</span></button>
-        <div class="row" style="justify-content:flex-end">
-          <span>${others.map((k) => `<button class="linkbtn" data-act="start" data-p="${k}">Tag ${esc(passName(k))} i stedet</button>`).join('')}</span></div>`}
-    ${!d.active && ups.length ? `<div class="chips">${ups.map((x) => `<span class="badge">${icon.up} ${esc(x.s.name)} ${fmt(x.p.kg)} kg</span>`).join('')}</div>` : ''}
+    ${d.active ? '' : `<div class="seg prog-seg" role="radiogroup" aria-label="Vælg program">${allPrograms().map((p) =>
+      `<button role="radio" aria-checked="${p.id === prog.id}" data-prog="${p.id}" class="${p.id === prog.id ? 'on' : ''}">${esc(p.name.replace(/ \/ /g, '/'))}</button>`).join('')}</div>`}
+    ${hero(d, pass, keys.filter((k) => k !== pass))}
 
-    <div class="card row gap">
-      <div class="grow"><div class="lbl">Pas denne uge</div><div class="row gap"><span class="big">${week}</span><span class="muted">af 3</span></div></div>
-      <div class="dots" aria-label="${week} af 3 pas">${[1, 2, 3, 4].map((i) => `<i class="${i <= week ? 'on' : ''} ${i === 3 ? 'goal' : ''}"></i>`).join('')}</div>
+    <div class="stat-grid">
+      <a class="card link" href="#/historik"><div class="lbl">Pas denne uge</div>
+        <div class="week-row">${ring(week / 3, 62, `<strong class="num" style="font-size:20px">${week}</strong>`, 7)}
+          <div class="small muted">${week >= 3 ? 'Ugens mål<br>er nået' : `${3 - week} pas<br>til målet`}</div></div>
+        <div class="week-days" aria-label="${week} af 3 pas">${[1, 2, 3].map((i) => `<i class="${i <= week ? 'on' : ''}"></i>`).join('')}</div></a>
+      <a class="card link" href="#/vaegt"><div class="lbl">Vægt, 7 dage</div>
+        <div class="stat-big num">${avg != null ? fmt1(avg) : '–'}${avg != null ? '<span class="stat-unit">kg</span>' : ''}</div>
+        ${change != null ? `<span class="pill ${st === 'mål' ? 'good' : ''}" style="align-self:flex-start">${fmtSigned(change)} kg/uge</span>` : '<span class="small muted">Vej dig et par gange om ugen</span>'}
+        ${sparkline(series(d.weights, today - 27, today).avg)}</a>
     </div>
+    <button class="btn ${loggedToday ? '' : 'primary'}" data-act="weigh">${icon.scale} ${loggedToday ? 'Log en måling mere' : 'Log vægt i dag'}</button>
 
-    <div class="card stack">
-      <div class="row between gap">
-        <div><div class="lbl">Kropsvægt, 7-dages snit</div>
-          <div class="row gap"><span class="big">${avg != null ? fmt1(avg) : 'ingen'}</span>${avg != null ? '<span class="muted">kg</span>' : ''}</div></div>
-        ${change != null ? `<div class="right"><div class="lbl">Siden sidste uge</div><div class="delta">${fmtSigned(change)} kg</div></div>` : ''}
-      </div>
-      <button class="btn ${todays ? '' : 'primary'}" data-act="weigh">${todays ? `Logget i dag: ${fmt(todays.kg)} kg · Ret` : 'Log vægt i dag'}</button>
-    </div>
+    ${ups.length ? `<div class="card stack"><div class="row gap"><span class="icon-tile">${icon.up}</span><div><h3>Klar til mere vægt</h3><div class="small muted">Du ramte toppen sidste gang</div></div></div>
+      <div class="up-list">${ups.map((x) => `<div class="up-item"><span class="grow">${esc(x.s.name)}</span><span class="pill good num">${fmt(x.p.kg)} kg</span></div>`).join('')}</div></div>` : ''}
     ${adviceCard()}
-    <a class="card link row between gap" href="#/vaegt"><span class="muted">Mål</span><strong>${fmt(d.goals.kcal)} kcal · ${fmt(d.goals.protein)} g protein</strong></a>
+    <a class="card link goal-row" href="#/vaegt">
+      <div><span class="icon-tile">${icon.flame}</span><div><div class="lbl">Kalorier</div><strong class="num">${fmt(d.goals.kcal)}</strong></div></div>
+      <div><span class="icon-tile">${icon.target}</span><div><div class="lbl">Protein</div><strong class="num">${fmt(d.goals.protein)} g</strong></div></div>
+    </a>
   </div>`;
 
   root.onclick = (e) => {
@@ -59,5 +80,4 @@ export function render(root) {
     if (b.dataset.act === 'start') startSession(b.dataset.p);
     if (b.dataset.act === 'weigh') openLogWeight();
   };
-  root.oninput = null;
 }

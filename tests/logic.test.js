@@ -159,3 +159,22 @@ test('egne programmer valideres ved indlæsning', async () => {
   assert.equal(d.activeProgram, 'c1');
   assert.ok(d.program.A.length && d.program.C1.length);
 });
+
+test('vægt: flere målinger pr. dag, den mest fastende tæller', async () => {
+  const { dailyValues, avg7 } = await import('../js/lib/bodyweight.js');
+  const { dayNum } = await import('../js/lib/format.js');
+  const ws = [
+    { id: '1', date: '2026-12-10', time: '18:00', kg: 76.4, fastH: 1.5 },
+    { id: '2', date: '2026-12-10', time: '07:00', kg: 75.0, fastH: 10 },
+    { id: '3', date: '2026-12-11', time: '08:00', kg: 75.2, fastH: null },
+    { id: '4', date: '2026-12-11', time: '07:00', kg: 75.4, fastH: null },
+  ];
+  const daily = dailyValues(ws);
+  assert.equal(daily.get(dayNum('2026-12-10')), 75.0);
+  assert.equal(daily.get(dayNum('2026-12-11')), 75.4); // samme faste: tidligste tidspunkt
+  assert.equal(avg7(ws, dayNum('2026-12-11')), 75.2);
+  const { normalize } = await import('../js/store.js');
+  const old = normalize({ weights: [{ date: '2026-01-01', kg: 70 }] });
+  assert.ok(old.weights[0].id);
+  assert.equal(old.weights[0].fastH, null);
+});

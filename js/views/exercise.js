@@ -30,8 +30,8 @@ export function render(root, name) {
       ${lineChart({
         label: `Fremgang i ${name}`,
         series: [
-          { points: rows.map((r) => ({ x: r.x, y: r.heavy })), color: 'var(--muted)', dots: true, width: 2 },
-          { points: rows.map((r) => ({ x: r.x, y: r.e1 })), color: 'var(--accent)', dots: true, width: 3 },
+          { points: rows.map((r) => ({ x: r.x, y: r.heavy })), color: 'var(--muted)', dots: true, width: 1.5, opacity: 0.7 },
+          { points: rows.map((r) => ({ x: r.x, y: r.e1 })), color: 'var(--accent)', dots: true, width: 3, r: 2.5, area: true },
         ],
         xLabel: (x) => fmtShort(keyFromDay(x)),
         yFmt: (v) => fmt(Math.round(v)),
@@ -40,7 +40,7 @@ export function render(root, name) {
     </div>
     <div class="card"><ul class="list">${[...rows].reverse().map((r) => `
       <li><a href="#/historik/${r.sessionId}"><span class="grow"><strong>${esc(fmtDate(r.date))}</strong><br><span class="muted small">${esc(formatSets(r.sets))}</span></span>
-        ${r.pr ? '<span>🏆</span>' : ''}<span class="muted small">${fmt(Math.round(r.e1))}</span></a></li>`).join('')}</ul></div>
+        ${r.pr ? `<span class="pill good">${icon.trophy}</span>` : ''}<span class="muted small">${fmt(Math.round(r.e1))}</span></a></li>`).join('')}</ul></div>
   </div>`;
   root.onclick = null;
   root.oninput = null;

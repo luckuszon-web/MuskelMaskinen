@@ -18,7 +18,7 @@ export function render(root) {
     return `<li><a href="#/historik/${s.id}">
       <span class="pass-tag">${esc(passShort(s.pass))}</span>
       <span class="grow"><strong>${esc(fmtDate(s.date))}</strong><br><span class="muted small">${esc(passName(s.pass))} · ${s.exercises.length} øvelser · ${sets} sæt</span></span>
-      ${n ? `<span>🏆${n > 1 ? ` ${n}` : ''}</span>` : ''}${icon.right}</a></li>`;
+      ${n ? `<span class="pill good">${icon.trophy}${n > 1 ? ` ${n}` : ''}</span>` : ''}${icon.right}</a></li>`;
   }).join('');
 
   const exList = exerciseNames(d.sessions).sort((a, b) => a.name.localeCompare(b.name, 'da')).map(({ name, count }) => {

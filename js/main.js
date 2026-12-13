@@ -59,7 +59,14 @@ function render() {
     `<a href="${href}" class="${id === match.tab ? 'active' : ''}" ${id === match.tab ? 'aria-current="page"' : ''}>${ic}<span>${label}</span></a>`).join('');
   view.onclick = view.oninput = view.onchange = view.onfocusin = null;
   match.mod.render(view, ...match.params);
-  if (hash !== lastHash) window.scrollTo(0, 0);
+  if (hash !== lastHash) {
+    window.scrollTo(0, 0);
+    view.classList.remove('enter');
+    void view.offsetWidth;
+    view.classList.add('enter');
+    clearTimeout(render.t);
+    render.t = setTimeout(() => view.classList.remove('enter'), 1200);
+  }
   lastHash = hash;
 }
 
