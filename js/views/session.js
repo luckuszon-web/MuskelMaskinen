@@ -5,15 +5,17 @@ import { fmt, fmtClock, parseNum } from '../lib/format.js';
 import { exerciseHistory, formatSets, hitTop, topKg, bestSet } from '../lib/training.js';
 import { keepAwake, unlockAudio } from '../lib/device.js';
 import { startTimer, stopTimer, startRest } from './session-timer.js';
-import { openSwap, openFinish, openDiscard } from './session-sheets.js';
+import { openSwap, openFinish, openDiscard, openAddExercise, removeCurrent } from './session-sheets.js';
 import { openExerciseInfo } from './exercise-info.js';
 import { illustrationThumb } from '../lib/illustrations.js';
-import { passName } from '../programs.js';
+import { passName, FREE } from '../programs.js';
 
 export function render(root) {
   const a = getData().active;
   if (!a) { location.hash = '#/'; return; }
   keepAwake(true);
+  root.onclick = onClick;
+  if (!a.items.length) return renderEmpty(root, a);
   const it = a.items[a.idx];
   const isLast = a.idx === a.items.length - 1;
   const allDone = it.log.length > 0 && it.log.every((s) => s.done);
@@ -53,21 +55,42 @@ export function render(root) {
       <button class="linkbtn" data-act="addset">+ Ekstra sæt</button>
       ${it.log.length > 1 && !it.log.at(-1).done ? '<button class="linkbtn" data-act="delset">Fjern sidste sæt</button>' : ''}
     </div>
+    <div class="row between">
+      <button class="linkbtn" data-act="add">+ Tilføj øvelse</button>
+      ${it.log.some((s) => s.done) ? '' : '<button class="linkbtn" data-act="remove">Fjern øvelsen</button>'}
+    </div>
   </section>
   <div class="s-bottom">
     <div id="timer" class="timer" hidden></div>
     <div class="row gap">
       <button class="btn icon" data-act="prev" aria-label="Forrige øvelse" ${a.idx === 0 ? 'disabled' : ''}>${icon.left}</button>
-      ${isLast
+      ${isLast && a.pass === FREE
+        ? `<button class="btn ${allDone ? 'primary' : ''}" data-act="add">${icon.plus} Tilføj næste øvelse</button>`
+        : isLast
         ? `<button class="btn ${allDone ? 'primary' : ''}" data-act="finish">Afslut pas</button>`
         : `<button class="btn ${allDone ? 'primary' : ''}" data-act="next"><span class="ellipsis">Næste: ${esc(a.items[a.idx + 1].name)}</span>${icon.right}</button>`}
     </div>
   </div>`;
 
-  root.onclick = onClick;
   root.oninput = onInput;
   root.onfocusin = (e) => { if (e.target.matches('input')) setTimeout(() => e.target.select(), 0); };
   startTimer();
+}
+
+function renderEmpty(root, a) {
+  root.innerHTML = `
+  <header class="s-top">
+    <button class="btn icon ghost" data-act="discard" aria-label="Afbryd pas">${icon.x}</button>
+    <div class="grow center"><strong>${esc(passName(a.pass))}</strong><div class="muted small">Vælg dine øvelser undervejs</div></div>
+    <button class="btn small" data-act="finish">Afslut</button>
+  </header>
+  <div class="card stack center" style="margin-top:24px;padding:28px 20px">
+    <span class="icon-tile" style="margin:0 auto">${icon.dumbbell}</span>
+    <h2>Træn uden program</h2>
+    <p class="muted">Tilføj de øvelser, du laver, én ad gangen. Passet gemmes i historikken som en almindelig træning.</p>
+    <button class="btn primary" data-act="add">${icon.plus} Tilføj øvelse</button>
+  </div>
+  <div id="timer" class="timer" hidden></div>`;
 }
 
 export function leave() { keepAwake(false); stopTimer(); }
@@ -91,6 +114,8 @@ function onClick(e) {
   const a = getData().active;
   const it = a.items[a.idx];
   const i = Number(b.dataset.s);
+  if (act === 'add') return openAddExercise();
+  if (act === 'remove') return removeCurrent();
   if (act === 'check') return toggleSet(i);
   if (act === 'next' || act === 'prev') return update((d) => { d.active.idx += act === 'next' ? 1 : -1; });
   if (act === 'goto') return update((d) => { d.active.idx = Number(b.dataset.i); });

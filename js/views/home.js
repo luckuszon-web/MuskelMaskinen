@@ -6,7 +6,7 @@ import { nextPass, sessionsThisWeek, progression } from '../lib/training.js';
 import { avg7, weeklyChange, series, gainStatus } from '../lib/bodyweight.js';
 import { sparkline } from '../lib/chart.js';
 import { startSession } from '../actions.js';
-import { programById, passName, allPrograms } from '../programs.js';
+import { programById, passName, allPrograms, FREE } from '../programs.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
 
 const greeting = (h) => (h < 5 ? 'God nat' : h < 10 ? 'God morgen' : h < 17 ? 'God eftermiddag' : 'God aften');
@@ -17,15 +17,17 @@ function hero(d, pass, others) {
     const a = d.active;
     return `<a class="btn-hero" href="#/pas"><span class="hero-kicker">I gang</span>
       <span class="hero-title">${esc(passName(a.pass))}</span>
-      <span class="hero-list">Næste: ${esc(a.items[a.idx]?.name ?? '')}</span>
-      <span class="hero-foot"><span class="hero-meta"><span>Øvelse ${a.idx + 1} af ${a.items.length}</span></span><span class="hero-go">${icon.arrow}</span></span></a>`;
+      <span class="hero-list">${a.items.length ? `Næste: ${esc(a.items[a.idx].name)}` : 'Ingen øvelser endnu'}</span>
+      <span class="hero-foot"><span class="hero-meta"><span>${a.items.length ? `Øvelse ${a.idx + 1} af ${a.items.length}` : 'Fortsæt'}</span></span><span class="hero-go">${icon.arrow}</span></span></a>`;
   }
   const slots = d.program[pass];
   return `<button class="btn-hero" data-act="start" data-p="${pass}"><span class="hero-kicker">Næste pas</span>
       <span class="hero-title">${esc(passName(pass))}</span>
       <span class="hero-list">${slots.map((s) => esc(s.name)).join(' · ')}</span>
       <span class="hero-foot"><span class="hero-meta"><span>${slots.length} øvelser</span><span>ca. ${minutes(slots)} min</span></span><span class="hero-go">${icon.arrow}</span></span></button>
-    ${others.length ? `<div class="row" style="justify-content:flex-end;flex-wrap:wrap">${others.map((k) => `<button class="linkbtn" data-act="start" data-p="${k}">Tag ${esc(passName(k))} i stedet</button>`).join('')}</div>` : ''}`;
+    <div class="row between" style="flex-wrap:wrap">
+      <button class="linkbtn" data-act="start" data-p="${FREE}">${icon.plus} Fri træning</button>
+      <span>${others.map((k) => `<button class="linkbtn" data-act="start" data-p="${k}">Tag ${esc(passName(k))} i stedet</button>`).join('')}</span></div>`;
 }
 
 export function render(root) {

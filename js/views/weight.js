@@ -57,7 +57,7 @@ export function render(root) {
     </div>
     <div class="card"><h3>Målinger</h3>
       <ul class="list">${[...d.weights].reverse().slice(0, 20).map((w) => `
-        <li><button class="item plain" data-edit="${esc(w.id)}"><span class="grow"><span>${esc(fmtDate(w.date))}</span>${entryMeta(w) ? `<br><span class="w-entry-meta">${esc(entryMeta(w))}</span>` : ''}</span><strong class="num">${fmt(w.kg)} kg</strong></button></li>`).join('') || '<li class="muted item">Ingen målinger endnu</li>'}</ul>
+        <li><button class="item plain" data-edit="${esc(w.id)}"><span class="grow"><span>${esc(fmtDate(w.date))}</span>${entryMeta(w) ? `<br><span class="w-entry-meta">${esc(entryMeta(w))}</span>` : ''}</span><strong class="num">${fmt(w.kg)} kg</strong>${icon.right}</button></li>`).join('') || '<li class="muted item">Ingen målinger endnu</li>'}</ul>
     </div>
   </div>`;
 

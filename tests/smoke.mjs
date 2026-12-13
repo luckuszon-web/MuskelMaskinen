@@ -134,6 +134,38 @@ for (const [tag, dev] of sizes) {
   const fits = await page.evaluate(() => document.getElementById('view').offsetHeight > screen.height);
   if (!fits) errors.push(`${tag}: siden er lavere end skærmen som hjemmeskærmsapp`);
 
+  // Fri træning: tilføj øvelse fra biblioteket, tag et sæt, gem, ret og slet.
+  await page.goto(base + '#/');
+  await page.locator('[data-p="FRI"]').click();
+  await page.getByText('Træn uden program').waitFor();
+  await check(page, 'fri-tom', tag);
+  await page.locator('[data-act="add"]').first().click();
+  await page.locator('.sheet [data-toggle="squat"]').click();
+  await page.locator('.set').first().waitFor();
+  await page.locator('[data-act="check"]').first().click();
+  await page.locator('[data-act="add"]').first().click();
+  await page.locator('.sheet input[name=n]').fill('Kettlebell swing');
+  await page.locator('.sheet .btn.primary').click();
+  await page.locator('h1', { hasText: 'Kettlebell swing' }).waitFor();
+  await page.locator('[data-f="kg"]').first().fill('16');
+  await page.locator('[data-f="reps"]').first().fill('15');
+  await page.locator('[data-act="check"]').first().click();
+  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.sheet [data-act="save"]').click();
+  await page.getByText('Godt gået').waitFor();
+  await page.locator('[data-act="edit"]').click();
+  await page.locator('[data-f="reps"][data-e="1"]').first().fill('20');
+  await page.locator('[data-f="reps"][data-e="1"]').first().dispatchEvent('change');
+  await check(page, 'ret-pas', tag);
+  await page.locator('[data-act="edit"]').click();
+  await page.getByText('16 × 20').waitFor();
+  await page.locator('[data-act="edit"]').click();
+  await page.locator('[data-act="del"]').click();
+  await page.locator('.sheet [data-act="yes"]').click();
+  await page.locator('h1', { hasText: 'Historik' }).waitFor();
+  await page.goto(base + '#/bibliotek');
+  await check(page, 'galleri-liste', tag);
+
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
   await page.locator('#w-kg').fill('75,3');
