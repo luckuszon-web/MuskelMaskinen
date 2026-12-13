@@ -5,7 +5,7 @@ import { fmt, fmtClock, parseNum } from '../lib/format.js';
 import { exerciseHistory, formatSets, hitTop, topKg, bestSet } from '../lib/training.js';
 import { keepAwake, unlockAudio } from '../lib/device.js';
 import { startTimer, stopTimer, startRest } from './session-timer.js';
-import { openSwap, openFinish, openDiscard, openAddExercise, removeCurrent } from './session-sheets.js';
+import { openSwap, openFinish, openDiscard, openAddExercise, removeCurrent, openOverview } from './session-sheets.js';
 import { openExerciseInfo } from './exercise-info.js';
 import { illustrationThumb } from '../lib/illustrations.js';
 import { passName, FREE } from '../programs.js';
@@ -23,11 +23,7 @@ export function render(root) {
   const pr = bestSet(getData().sessions, it.name);
 
   root.innerHTML = `
-  <header class="s-top">
-    <button class="btn icon ghost" data-act="discard" aria-label="Afbryd pas">${icon.x}</button>
-    <div class="grow center"><strong>${esc(passName(a.pass))}</strong><div class="muted small">Øvelse ${a.idx + 1} af ${a.items.length}</div></div>
-    <button class="btn small" data-act="finish">Afslut</button>
-  </header>
+  ${header(a)}
   <div class="s-dots">${a.items.map((x, i) => `<button data-act="goto" data-i="${i}" aria-label="${esc(x.name)}"
     class="${i === a.idx ? 'cur' : ''} ${x.log.length && x.log.every((s) => s.done) ? 'done' : ''}"></button>`).join('')}</div>
   <section class="stack">
@@ -65,7 +61,7 @@ export function render(root) {
     <div class="row gap">
       <button class="btn icon" data-act="prev" aria-label="Forrige øvelse" ${a.idx === 0 ? 'disabled' : ''}>${icon.left}</button>
       ${isLast && a.pass === FREE
-        ? `<button class="btn ${allDone ? 'primary' : ''}" data-act="add">${icon.plus} Tilføj næste øvelse</button>`
+        ? `<button class="btn ${allDone ? 'primary' : ''}" data-act="add">${icon.plus} Øvelse</button><button class="btn" data-act="finish">Gem pas</button>`
         : isLast
         ? `<button class="btn ${allDone ? 'primary' : ''}" data-act="finish">Afslut pas</button>`
         : `<button class="btn ${allDone ? 'primary' : ''}" data-act="next"><span class="ellipsis">Næste: ${esc(a.items[a.idx + 1].name)}</span>${icon.right}</button>`}
@@ -77,13 +73,19 @@ export function render(root) {
   startTimer();
 }
 
+// Top: ‹ til menuerne (passet kører videre), titel åbner oversigten, Afslut gemmer.
+function header(a) {
+  const sub = a.items.length ? `Øvelse ${a.idx + 1} af ${a.items.length} ▾` : 'Vælg dine øvelser undervejs';
+  return `<header class="s-top">
+    <a class="btn icon ghost" href="#/" aria-label="Til menuerne (passet fortsætter)">${icon.left}</a>
+    <button class="grow center s-title-btn" data-act="overview"><strong>${esc(passName(a.pass))}</strong><div class="muted small">${sub}</div></button>
+    <button class="btn small primary" data-act="finish">Afslut</button>
+  </header>`;
+}
+
 function renderEmpty(root, a) {
   root.innerHTML = `
-  <header class="s-top">
-    <button class="btn icon ghost" data-act="discard" aria-label="Afbryd pas">${icon.x}</button>
-    <div class="grow center"><strong>${esc(passName(a.pass))}</strong><div class="muted small">Vælg dine øvelser undervejs</div></div>
-    <button class="btn small" data-act="finish">Afslut</button>
-  </header>
+  ${header(a)}
   <div class="card stack center" style="margin-top:24px;padding:28px 20px">
     <span class="icon-tile" style="margin:0 auto">${icon.dumbbell}</span>
     <h2>Træn uden program</h2>
@@ -115,6 +117,7 @@ function onClick(e) {
   const it = a.items[a.idx];
   const i = Number(b.dataset.s);
   if (act === 'add') return openAddExercise();
+  if (act === 'overview') return openOverview();
   if (act === 'remove') return removeCurrent();
   if (act === 'check') return toggleSet(i);
   if (act === 'next' || act === 'prev') return update((d) => { d.active.idx += act === 'next' ? 1 : -1; });
@@ -161,6 +164,7 @@ function onInput(e) {
     const log = d.active.items[d.active.idx].log;
     const old = log[i][f];
     log[i][f] = v;
+    log[i].typed = log[i].kg != null && log[i].reps > 0;
     // Ændres kg i et sæt, følger de næste ikke-tagne sæt med den samme vægt med.
     if (f === 'kg') {
       for (let j = i + 1; j < log.length; j++) {

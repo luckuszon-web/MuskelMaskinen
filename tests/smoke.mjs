@@ -74,7 +74,8 @@ for (const [tag, dev] of sizes) {
   await page.locator('.hero-title', { hasText: 'Upper' }).waitFor();
   await page.locator('.btn-hero').click();
   await page.getByText('Bænkpres').first().waitFor();
-  await page.locator('[data-act="discard"]').click();
+  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.sheet [data-act="discard"]').click();
   await page.locator('.sheet [data-act="yes"]').click();
   // Vælg program direkte på forsiden.
   await page.locator('.prog-seg [data-prog="pp"]').click();
@@ -108,7 +109,8 @@ for (const [tag, dev] of sizes) {
   await page.locator('.sheet .tips').waitFor();
   await check(page, 'pas-info', tag);
   await page.locator('.sheet [data-act="close"]').last().click();
-  await page.locator('[data-act="discard"]').click();
+  await page.locator('.s-top [data-act="finish"]').click();
+  await page.locator('.sheet [data-act="discard"]').click();
   await page.locator('.sheet [data-act="yes"]').click();
 
   // Ny version på serveren: beskeden skal vises og kunne trykkes på.
@@ -149,8 +151,19 @@ for (const [tag, dev] of sizes) {
   await page.locator('h1', { hasText: 'Kettlebell swing' }).waitFor();
   await page.locator('[data-f="kg"]').first().fill('16');
   await page.locator('[data-f="reps"]').first().fill('15');
-  await page.locator('[data-act="check"]').first().click();
+  // Tilbage til en tidligere øvelse via oversigten, og ud til menuerne med fanen "Igangværende træning".
+  await page.locator('[data-act="overview"]').click();
+  await page.locator('.sheet [data-act="go"][data-i="0"]').click();
+  await page.locator('h1', { hasText: 'Squat' }).waitFor();
+  await page.locator('.s-top a[href="#/"]').click();
+  await page.locator('.btn-hero', { hasText: 'Fri træning' }).waitFor();
+  await page.goto(base + '#/historik');
+  await page.locator('.active-pill').waitFor();
+  await check(page, 'igang-fane', tag);
+  await page.locator('.active-pill').click();
+  await page.locator('h1', { hasText: 'Squat' }).waitFor();
   await page.locator('.s-top [data-act="finish"]').click();
+  await page.getByText('2 af').first().waitFor();
   await page.locator('.sheet [data-act="save"]').click();
   await page.getByText('Godt gået').waitFor();
   await page.locator('[data-act="edit"]').click();

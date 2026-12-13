@@ -71,19 +71,38 @@ export function openFinish() {
   const done = a.items.reduce((n, it) => n + finishedSets(it).length, 0);
   const planned = a.items.reduce((n, it) => n + it.log.length, 0);
   if (!done) {
-    openSheet(`<h2>Ingen sæt er krydset af</h2><p class="muted">Kryds sættene af, så de bliver gemt.</p>
-      <div class="row gap"><button class="btn" data-act="discard">Kassér pas</button><button class="btn primary" data-act="close">Fortsæt</button></div>`,
-    (act, _el, close) => { close(); if (act === 'discard') discard(); });
+    openSheet(`<h2>Intet at gemme endnu</h2><p class="muted">Skriv kg og reps i et sæt (eller tryk ✓), så bliver det gemt.</p>
+      <div class="stack"><button class="btn primary" data-act="close">Fortsæt træningen</button><button class="btn ghost" data-act="discard">Kassér pas</button></div>`,
+    (act, _el, close) => { close(); if (act === 'discard') openDiscard(); });
     return;
   }
-  openSheet(`<h2>Afslut og gem pas?</h2><p class="muted">${done} af ${planned} sæt er taget. Kun afkrydsede sæt gemmes.</p>
-    <div class="row gap"><button class="btn" data-act="close">Fortsæt</button><button class="btn primary" data-act="save">Gem pas</button></div>`,
+  openSheet(`<h2>Gem passet?</h2><p class="muted">${done} af ${planned} sæt gemmes: dem, der er krydset af eller udfyldt med kg og reps.</p>
+    <div class="stack"><button class="btn primary" data-act="save">Gem pas</button><button class="btn" data-act="close">Fortsæt træningen</button>
+    <button class="btn ghost" data-act="discard">Kassér pas</button></div>`,
   (act, _el, close) => {
     close();
+    if (act === 'discard') return openDiscard();
     if (act !== 'save') return;
     const id = finishSession();
     sessionStorage.setItem('mm-just-finished', id);
     location.hash = `#/historik/${id}`;
+  });
+}
+
+/** Oversigt over passets øvelser: hop til en tidligere øvelse, eller tilføj en ny. */
+export function openOverview() {
+  const a = getData().active;
+  openSheet(`<h2>${a.items.length} øvelser</h2>
+    <div class="list">${a.items.map((it, i) => {
+      const n = finishedSets(it).length;
+      return `<button class="item plain ov-row ${i === a.idx ? 'cur' : ''}" data-act="go" data-i="${i}">
+        <span class="set-n">${i + 1}</span><span class="grow"><strong>${esc(it.name)}</strong><br><span class="muted small">${n} af ${it.log.length} sæt</span></span>
+        ${n && n >= it.log.length ? '<span class="pill good">Færdig</span>' : ''}</button>`;
+    }).join('')}</div>
+    <button class="btn" data-act="add">+ Tilføj øvelse</button>`,
+  (act, el, close) => {
+    if (act === 'go') { close(); update((d) => { d.active.idx = Number(el.dataset.i); }); }
+    if (act === 'add') { close(); openAddExercise(); }
   });
 }
 

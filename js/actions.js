@@ -33,7 +33,8 @@ export function addExercise(lib, name = null) {
   });
 }
 
-export const finishedSets = (item) => item.log.filter((x) => x.done && x.reps > 0 && x.kg != null);
+// Et sæt gemmes, hvis det er krydset af, eller hvis både kg og reps er skrevet ind (grå hjælpetal tæller ikke).
+export const finishedSets = (item) => item.log.filter((x) => x.reps > 0 && x.kg != null && (x.done || x.typed));
 
 /** Gemmer passet med dato. Kun afkrydsede sæt kommer med. Returnerer id (eller null, hvis intet var taget). */
 export function finishSession() {

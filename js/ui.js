@@ -34,7 +34,7 @@ export function openSheet(html, onAct = () => {}) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-backdrop';
   wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+  let close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   wrap.addEventListener('click', (e) => {
     if (e.target === wrap) return close();
@@ -43,6 +43,14 @@ export function openSheet(html, onAct = () => {}) {
   });
   wrap.addEventListener('submit', (e) => { e.preventDefault(); onAct('submit', e.target, close, wrap); });
   document.addEventListener('keydown', onKey);
+  // iPhone: tastaturet dækker faste elementer. Følg det synlige område, så knapperne i arket kan nås.
+  const vv = window.visualViewport;
+  const fit = () => { if (vv) { wrap.style.height = `${vv.height}px`; wrap.style.top = `${vv.offsetTop}px`; } };
+  vv?.addEventListener('resize', fit);
+  vv?.addEventListener('scroll', fit);
+  const close0 = close;
+  close = () => { vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit); close0(); };
+  fit();
   document.body.append(wrap);
   const first = wrap.querySelector('[autofocus]');
   if (first) { first.focus(); first.select?.(); }

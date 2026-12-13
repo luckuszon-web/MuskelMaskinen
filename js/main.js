@@ -1,6 +1,7 @@
 // Opstart: router (hash), bundmenu, ny-version-bjælke og service worker.
-import { subscribe } from './store.js';
-import { icon } from './ui.js';
+import { subscribe, getData } from './store.js';
+import { passName } from './programs.js';
+import { icon, esc } from './ui.js';
 import { startUpdateCheck } from './update.js';
 import * as home from './views/home.js';
 import * as session from './views/session.js';
@@ -57,6 +58,7 @@ function render() {
   document.body.classList.toggle('in-session', match.tab === null);
   nav.innerHTML = tabs.map(([id, href, label, ic]) =>
     `<a href="${href}" class="${id === match.tab ? 'active' : ''}" ${id === match.tab ? 'aria-current="page"' : ''}>${ic}<span>${label}</span></a>`).join('');
+  activePill(match.tab !== null && match.tab !== 'home'); // forsiden viser passet i det store felt
   view.onclick = view.oninput = view.onchange = view.onfocusin = null;
   match.mod.render(view, ...match.params);
   if (hash !== lastHash) {
@@ -68,6 +70,22 @@ function render() {
     render.t = setTimeout(() => view.classList.remove('enter'), 1200);
   }
   lastHash = hash;
+}
+
+// Lille fane over bundmenuen, når et pas er i gang og man er gået til menuerne.
+const pill = document.createElement('a');
+pill.className = 'active-pill';
+pill.href = '#/pas';
+document.body.append(pill);
+function activePill(show) {
+  const a = getData().active;
+  const on = show && !!a;
+  pill.hidden = !on;
+  document.body.classList.toggle('has-active', on);
+  if (!on) return;
+  const it = a.items[a.idx];
+  pill.innerHTML = `<span class="active-dot"></span><span class="grow"><strong>Igangværende træning</strong><br>
+    <span class="small">${esc(passName(a.pass))}${it ? ` · ${esc(it.name)}` : ''}</span></span>${icon.right}`;
 }
 
 window.addEventListener('hashchange', render);

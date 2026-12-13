@@ -34,7 +34,7 @@ function hero(d, pass, others) {
     const a = d.active;
     return `<a class="btn-hero" href="#/pas"><span class="hero-kicker">I gang</span>
       <span class="hero-title">${esc(passName(a.pass))}</span>
-      <span class="hero-list">${a.items.length ? `Næste: ${esc(a.items[a.idx].name)}` : 'Ingen øvelser endnu'}</span>
+      <span class="hero-list">${a.items.length ? `Nu: ${esc(a.items[a.idx].name)}` : 'Ingen øvelser endnu'}</span>
       <span class="hero-foot"><span class="hero-meta"><span>${a.items.length ? `Øvelse ${a.idx + 1} af ${a.items.length}` : 'Fortsæt'}</span></span><span class="hero-go">${icon.arrow}</span></span></a>`;
   }
   const slots = d.program[pass];
