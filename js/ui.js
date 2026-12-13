@@ -21,6 +21,8 @@ export const icon = {
   right: svg('<path d="m9 18 6-6-6-6"/>'),
   x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>', 22),
+  star: svg('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>', 22),
+  pencil: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', 20),
   minus: svg('<path d="M5 12h14"/>', 22),
   up: svg('<path d="M12 19V5M5 12l7-7 7 7"/>', 18),
   down: svg('<path d="M12 5v14M5 12l7 7 7-7"/>', 18),

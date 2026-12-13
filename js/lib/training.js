@@ -77,6 +77,19 @@ export function bestSet(sessions, name) {
   return best;
 }
 
+/** Senest brugte øvelser (nyeste først, hver én gang) med dato og sæt fra sidste gang. */
+export function recentExercises(sessions, n = 8) {
+  const seen = new Map();
+  for (const s of sortedSessions(sessions).reverse()) {
+    for (const ex of s.exercises) {
+      const sets = doneSets(ex);
+      if (sets.length && !seen.has(ex.name)) seen.set(ex.name, { name: ex.name, date: s.date, sets });
+    }
+    if (seen.size >= n) break;
+  }
+  return [...seen.values()].slice(0, n);
+}
+
 /** Rekorder pr. pas: sæt, hvis estimerede 1RM slår alt tidligere for øvelsen. Første gang tæller ikke. */
 export function personalRecords(sessions) {
   const best = new Map();

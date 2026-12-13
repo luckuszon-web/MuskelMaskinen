@@ -96,9 +96,9 @@ for (const [tag, dev] of sizes) {
   await page.goto(base + '#/nyt-program');
   await page.locator('#pb-name').fill('Testprogram');
   await page.locator('.seg [data-n="1"]').click();
-  for (const id of ['squat', 'baenkpres', 'pullups']) await page.locator(`[data-toggle="${id}"]`).click();
+  for (const id of ['squat', 'baenkpres', 'pullups']) await page.locator(`[data-toggle="${id}"]`).first().click();
   await check(page, 'byg', tag);
-  await page.locator('.pick-thumb[data-info="squat"]').click();
+  await page.locator('.pick-thumb[data-info="squat"]').first().click();
   await page.locator('.sheet .bodymap').waitFor();
   await page.locator('.sheet [data-act="close"]').last().click();
   await page.locator('[data-act="save"]').click();
@@ -140,7 +140,7 @@ for (const [tag, dev] of sizes) {
   await page.getByText('Træn uden program').waitFor();
   await check(page, 'fri-tom', tag);
   await page.locator('[data-act="add"]').first().click();
-  await page.locator('.sheet [data-toggle="squat"]').click();
+  await page.locator('.sheet [data-toggle="squat"]').first().click();
   await page.locator('.set').first().waitFor();
   await page.locator('[data-act="check"]').first().click();
   await page.locator('[data-act="add"]').first().click();
@@ -164,7 +164,17 @@ for (const [tag, dev] of sizes) {
   await page.locator('.sheet [data-act="yes"]').click();
   await page.locator('h1', { hasText: 'Historik' }).waitFor();
   await page.goto(base + '#/bibliotek');
+  await page.getByText('Senest brugt').waitFor();
+  await page.locator('[data-star="rdl"]').first().click();
+  await page.getByText('★ Favoritter').first().waitFor();
   await check(page, 'galleri-liste', tag);
+  await page.goto(base + '#/bibliotek/rdl');
+  await page.locator('.ratings').waitFor();
+  await check(page, 'galleri-karakter', tag);
+  await page.goto(base + '#/');
+  await page.locator('[data-act="editprog"]').click();
+  await page.locator('.sheet a[href^="#/program/"]').first().click();
+  await page.getByText('Vælg øvelser fra biblioteket').waitFor();
 
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();

@@ -1,5 +1,5 @@
 // Én øvelse i galleriet: alt om øvelsen, og knap til at lægge den i et program.
-import { getData, update, uid } from '../store.js';
+import { getData, update, updateQuiet, uid } from '../store.js';
 import { esc, icon, openSheet, toast } from '../ui.js';
 import { libById, slotFromLib } from '../data/library.js';
 import { allPrograms, passName } from '../programs.js';
@@ -11,13 +11,24 @@ export function render(root, id) {
   if (!e) { location.hash = '#/bibliotek'; return; }
   const has = exerciseHistory(getData().sessions, e.name).length > 0;
   root.innerHTML = `
-  <div class="row gap"><a class="btn icon ghost" href="#/bibliotek" aria-label="Tilbage">${icon.left}</a><h1 class="grow">${esc(e.name)}</h1></div>
+  <div class="row gap"><a class="btn icon ghost" href="#/bibliotek" aria-label="Tilbage">${icon.left}</a><h1 class="grow">${esc(e.name)}</h1>
+    <button class="star ${getData().favorites.includes(e.id) ? 'on' : ''}" data-act="star" aria-pressed="${getData().favorites.includes(e.id)}" aria-label="Favorit">${icon.star}</button></div>
   <div class="stack" style="margin-top:14px">
     ${exerciseInfoHtml(e.name, e.id)}
     <button class="btn primary" data-act="add">${icon.plus} Læg i et program</button>
     ${has ? `<a class="btn" href="#/oevelse/${encodeURIComponent(e.name)}">Se din fremgang</a>` : ''}
   </div>`;
-  root.onclick = (ev) => { if (ev.target.closest('[data-act="add"]')) chooseProgram(e); };
+  root.onclick = (ev) => {
+    if (ev.target.closest('[data-act="add"]')) chooseProgram(e);
+    const st = ev.target.closest('[data-act="star"]');
+    if (st) {
+      updateQuiet((d) => { d.favorites = d.favorites.includes(e.id) ? d.favorites.filter((x) => x !== e.id) : [...d.favorites, e.id]; });
+      const on = getData().favorites.includes(e.id);
+      st.classList.toggle('on', on);
+      st.setAttribute('aria-pressed', on);
+      toast(on ? 'Lagt i favoritter' : 'Fjernet fra favoritter');
+    }
+  };
 }
 
 function chooseProgram(e) {

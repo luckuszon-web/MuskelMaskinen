@@ -14,7 +14,7 @@ export function render(root) {
     ${programsHtml()}
     <div class="card stack">
       <h3>Backup</h3>
-      <p class="muted small">Alt ligger kun på denne telefon. Tag en backup en gang imellem.
+      <p class="muted small">Alt ligger kun i appen på denne telefon. Sletter du historik og websitedata i Safari, eller sletter du appen fra hjemmeskærmen, forsvinder det. Gem en backup i Filer eller iCloud en gang imellem.
         ${d.lastExport ? `Sidste backup: ${esc(fmtDate(d.lastExport, { day: 'numeric', month: 'long', year: 'numeric' }))}.` : 'Du har ikke taget en backup endnu.'}</p>
       <div class="row gap"><button class="btn primary" data-act="export">Eksportér</button><button class="btn" data-act="import">Importér</button></div>
       <input type="file" accept="application/json,.json" id="import-file" hidden>
@@ -29,7 +29,7 @@ export function render(root) {
       <p class="muted small">Du kører version <strong class="num">${VERSION}</strong>. Mangler du noget nyt, så tryk her.</p>
       <button class="btn" data-act="hard">Opdater app nu</button>
     </div>
-    <p class="muted small center">MuskelMaskinen · virker uden net · data forlader aldrig telefonen<br>
+    <p class="muted small center">MuskelMaskinen · virker uden net · data gemmes kun på denne telefon<br>
       Tegninger: <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, CC BY-SA 4.0</p>
   </div>`;
 
@@ -48,7 +48,7 @@ export function render(root) {
   root.oninput = null;
 }
 
-async function exportData() {
+export async function exportData() {
   update((d) => { d.lastExport = todayKey(); });
   const json = JSON.stringify(getData(), null, 2);
   const name = `muskelmaskinen-${todayKey()}.json`;

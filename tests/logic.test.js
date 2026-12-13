@@ -178,3 +178,17 @@ test('vægt: flere målinger pr. dag, den mest fastende tæller', async () => {
   assert.ok(old.weights[0].id);
   assert.equal(old.weights[0].fastH, null);
 });
+
+test('karakterer for alle øvelser og senest brugte', async () => {
+  const { LIBRARY } = await import('../js/data/library.js');
+  const { RATINGS } = await import('../js/data/ratings.js');
+  for (const e of LIBRARY) {
+    const r = RATINGS[e.id];
+    assert.ok(r && r.length === 2 && r.every((n) => n >= 1 && n <= 5), `karakter mangler: ${e.id}`);
+  }
+  const { recentExercises } = await import('../js/lib/training.js');
+  const s = [sess('1', '2026-12-01', 'A', 'Squat', [[60, 8]]), sess('2', '2026-12-05', 'B', 'Pull-ups', [[0, 8]]), sess('3', '2026-12-08', 'A', 'Squat', [[65, 8]])];
+  const r = recentExercises(s);
+  assert.deepEqual(r.map((x) => x.name), ['Squat', 'Pull-ups']);
+  assert.equal(r[0].sets[0].kg, 65);
+});

@@ -19,7 +19,7 @@ export function render(root, pass) {
   const list = getData().program[pass];
   if (!list) { location.hash = '#/indstillinger'; return; }
   root.innerHTML = `
-  <div class="row gap"><a class="btn icon ghost" href="#/indstillinger" aria-label="Tilbage">${icon.left}</a><h1 class="grow">${esc(passName(pass))}</h1></div>
+  <div class="row gap"><a class="btn icon ghost" href="#/indstillinger" onclick="if (history.length > 1) { history.back(); return false; }" aria-label="Tilbage">${icon.left}</a><h1 class="grow">${esc(passName(pass))}</h1></div>
   <div class="stack" style="margin-top:14px">
     <a class="btn primary" href="#/vaelg/${pass}">${icon.list} Vælg øvelser fra biblioteket</a>
     <p class="muted small">Ændringer gemmes med det samme. "Spring" er hvor meget vægten sættes op. Tryk på billedet for at læse om øvelsen.</p>

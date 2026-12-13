@@ -17,6 +17,7 @@ export function emptyData() {
     active: null,
     lastExport: null,
     lastFastH: null,
+    favorites: [],
   };
 }
 
@@ -42,6 +43,7 @@ export function normalize(d) {
       ? d.weights.filter((w) => w && typeof w.date === 'string' && typeof w.kg === 'number')
         .map((w, i) => ({ id: w.id ?? `w${i}${w.date}`, date: w.date, time: w.time ?? null, kg: w.kg, fastH: w.fastH ?? null }))
       : [],
+    favorites: Array.isArray(d.favorites) ? d.favorites.filter((x) => typeof x === 'string') : [],
     goals: { ...base.goals, ...(d.goals ?? {}) },
     advice: { ...base.advice, ...(d.advice ?? {}) },
   };

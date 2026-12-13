@@ -6,6 +6,7 @@ import { MUSCLES } from '../data/muscles.js';
 import { bodyMap } from '../lib/bodymap.js';
 import { illustrationLarge } from '../lib/illustrations.js';
 import { fmtClock } from '../lib/format.js';
+import { ratingHtml } from '../data/ratings.js';
 
 export const findLib = (name, libId) => (libId && libById(libId)) || libFind(name);
 
@@ -20,6 +21,7 @@ export function exerciseInfoHtml(name, libId = null) {
   return `
     ${illu ? `<div class="illu-box">${illu}</div>` : ''}
     <p>${esc(e.desc)}</p>
+    ${ratingHtml(e.id)}
     <div class="stack-s">
       <h3>Muskler</h3>
       ${bodyMap(e.p, e.s)}

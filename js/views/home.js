@@ -1,6 +1,6 @@
 // Forside: næste pas som hero, ugering, vægtkurve og hurtig vægtlogning.
 import { getData, update } from '../store.js';
-import { esc, icon, ring } from '../ui.js';
+import { esc, icon, ring, openSheet } from '../ui.js';
 import { fmt, fmt1, fmtSigned, todayKey, dayNum } from '../lib/format.js';
 import { nextPass, sessionsThisWeek, progression } from '../lib/training.js';
 import { avg7, weeklyChange, series, gainStatus } from '../lib/bodyweight.js';
@@ -8,6 +8,23 @@ import { sparkline } from '../lib/chart.js';
 import { startSession } from '../actions.js';
 import { programById, passName, allPrograms, FREE } from '../programs.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
+import { exportData } from './settings.js';
+
+// Data ligger kun i browseren. Mind om backup, når der er noget at miste, og den sidste er over 14 dage gammel.
+function backupCard(d, today) {
+  const since = d.lastExport ? today - dayNum(d.lastExport) : Infinity;
+  if (d.sessions.length < 2 || since < 14 || (d.backupSnooze ?? 0) > today) return '';
+  return `<div class="card stack advice"><div class="row gap"><span class="icon-tile">${icon.history}</span><div><h3>Tag en backup</h3>
+    <div class="small muted">${d.lastExport ? `Sidste backup er ${since} dage gammel.` : 'Du har ikke taget en backup endnu.'} Dine data ligger kun i appen på denne telefon.</div></div></div>
+    <div class="row gap"><button class="btn" data-act="backup-later">Senere</button><button class="btn primary" data-act="backup">Gem nu</button></div></div>`;
+}
+
+function editProgram(prog) {
+  openSheet(`<h2>Ret ${esc(prog.name)}</h2><p class="muted small">Vælg det pas, du vil ændre: øvelser, sæt, reps, pause og spring.</p>
+    <div class="stack">${prog.passes.map((p) => `<a class="btn" href="#/program/${p.key}" data-act="close">${icon.pencil} ${esc(p.name)}</a>`).join('')}
+    <a class="linkbtn" href="#/indstillinger" data-act="close" style="justify-content:center">Alle programmer og byg dit eget</a></div>`,
+  (act, _el, close) => { if (act === 'close') close(); });
+}
 
 const greeting = (h) => (h < 5 ? 'God nat' : h < 10 ? 'God morgen' : h < 17 ? 'God eftermiddag' : 'God aften');
 const minutes = (slots) => Math.max(5, Math.round(slots.reduce((m, s) => m + s.sets * (s.rest + 40), 0) / 60 / 5) * 5);
@@ -49,8 +66,9 @@ export function render(root) {
   <header class="home-head"><div><div class="date">${esc(dateTxt)}</div><h1>${greeting(now.getHours())}</h1></div>
     <a class="brand-mark" href="#/indstillinger" aria-label="Indstillinger"><img src="icons/icon.svg" alt=""></a></header>
   <div class="stack">
-    ${d.active ? '' : `<div class="seg prog-seg" role="radiogroup" aria-label="Vælg program">${allPrograms().map((p) =>
-      `<button role="radio" aria-checked="${p.id === prog.id}" data-prog="${p.id}" class="${p.id === prog.id ? 'on' : ''}">${esc(p.name.replace(/ \/ /g, '/'))}</button>`).join('')}</div>`}
+    ${d.active ? '' : `<div class="row gap"><div class="seg prog-seg grow" role="radiogroup" aria-label="Vælg program">${allPrograms().map((p) =>
+      `<button role="radio" aria-checked="${p.id === prog.id}" data-prog="${p.id}" class="${p.id === prog.id ? 'on' : ''}">${esc(p.name.replace(/ \/ /g, '/'))}</button>`).join('')}</div>
+      <button class="btn icon" data-act="editprog" aria-label="Ret ${esc(prog.name)}">${icon.pencil}</button></div>`}
     ${hero(d, pass, keys.filter((k) => k !== pass))}
 
     <div class="stat-grid">
@@ -67,6 +85,7 @@ export function render(root) {
 
     ${ups.length ? `<div class="card stack"><div class="row gap"><span class="icon-tile">${icon.up}</span><div><h3>Klar til mere vægt</h3><div class="small muted">Du ramte toppen sidste gang</div></div></div>
       <div class="up-list">${ups.map((x) => `<div class="up-item"><span class="grow">${esc(x.s.name)}</span><span class="pill good num">${fmt(x.p.kg)} kg</span></div>`).join('')}</div></div>` : ''}
+    ${backupCard(d, today)}
     ${adviceCard()}
     <a class="card link goal-row" href="#/vaegt">
       <div><span class="icon-tile">${icon.flame}</span><div><div class="lbl">Kalorier</div><strong class="num">${fmt(d.goals.kcal)}</strong></div></div>
@@ -81,5 +100,8 @@ export function render(root) {
     if (!b) return;
     if (b.dataset.act === 'start') startSession(b.dataset.p);
     if (b.dataset.act === 'weigh') openLogWeight();
+    if (b.dataset.act === 'editprog') editProgram(prog);
+    if (b.dataset.act === 'backup') exportData();
+    if (b.dataset.act === 'backup-later') update((x) => { x.backupSnooze = today + 7; });
   };
 }
