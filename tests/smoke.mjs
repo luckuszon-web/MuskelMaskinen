@@ -92,6 +92,14 @@ for (const [tag, dev] of sizes) {
   await Promise.all([page.waitForEvent('load'), page.locator('#update button').click()]);
   await page.unroute('**/version.json*');
 
+  // Som hjemmeskærmsapp: siden skal være mindst skærmhøj, så bundmenuen sidder i bund.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+  await page.goto(base + '#/');
+  await page.reload();
+  await page.locator('.btn-hero').waitFor();
+  const fits = await page.evaluate(() => document.getElementById('view').offsetHeight > screen.height);
+  if (!fits) errors.push(`${tag}: siden er lavere end skærmen som hjemmeskærmsapp`);
+
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
   await page.locator('#w-kg').fill('75,4');

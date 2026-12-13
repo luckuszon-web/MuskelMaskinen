@@ -26,6 +26,8 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   Rekord (🏆) = højeste estimerede 1RM for øvelsen nogensinde (første gang tæller ikke).
 - **Arbejdsgang:** `npm test` (enhedstests) og `node tests/smoke.mjs --hurtig` (Playwright, iPhone SE, ~5 s; fuld uden flag:
   SE, iPhone 14 og computer).
+- **iPhone-hjemmeskærm:** med `black-translucent` regner iPhone højden for kort, og bundmenuen sidder for højt på korte sider.
+  Løsning (fra BudgetBunkeren): script i `index.html` sætter `--app-h` til skærmens højde, og `.view` er mindst den +1 px. Fjern det ikke.
 - **Opdateringer (vigtigt):** kør `sh scripts/bump-version.sh` før HVER commit, der ændrer appen. Den skriver samme nummer
   i `version.json` og `js/version.js`. `js/update.js` sammenligner den kørende kode med serveren og viser
   "Ny version · Tryk for at opdatere" (fast øverst); tryk rydder cachen og genindlæser. GitHub-tjekket fejler, hvis appen er
