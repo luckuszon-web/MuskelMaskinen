@@ -24,6 +24,7 @@ export function emptyData() {
     notes: {},
     bar: 20,
     plates: [25, 20, 15, 10, 5, 2.5, 1.25],
+    push: null,
   };
 }
 

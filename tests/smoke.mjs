@@ -282,6 +282,10 @@ for (const [tag, dev] of sizes) {
   await page.goto(base + '#/indstillinger');
   await page.locator('[data-plate="25"][aria-pressed="true"]').click();
   await page.locator('[data-plate="25"][aria-pressed="false"]').waitFor();
+  await page.locator('h3', { hasText: 'Påmindelser' }).scrollIntoViewIfNeeded();
+  await page.getByText(/Træning: man, ons, fre, søn kl. 17/).waitFor();
+  await page.locator('[data-push="on"]').waitFor();
+  await check(page, 'paamindelser', tag);
   await page.goto(base + '#/vaegt');
   await page.locator('[data-act="log"]').click();
   await page.locator('#w-kg').fill('75,3');

@@ -1,8 +1,9 @@
 // Service worker: appen virker uden net i fitnesscentret.
 // Netværk først (så opdateringer altid kommer med), ellers den gemte kopi.
-const CACHE = 'mm-v10';
+importScripts('nudges.js');
+const CACHE = 'mm-v11';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/components.css', 'css/views.css', 'css/workout.css', 'fonts/manrope.woff2', 'fonts/sora.woff2', 'icons/icon.svg', 'icons/icon-180.png',
+  './', 'index.html', 'nudges.js', 'js/lib/push.js', 'js/views/settings-push.js', 'manifest.webmanifest', 'css/base.css', 'css/components.css', 'css/views.css', 'css/workout.css', 'fonts/manrope.woff2', 'fonts/sora.woff2', 'icons/icon.svg', 'icons/icon-180.png',
   'js/main.js', 'js/update.js', 'js/version.js', 'js/store.js', 'js/program.js', 'js/ui.js', 'js/actions.js',
   'js/lib/format.js', 'js/lib/training.js', 'js/lib/bodyweight.js', 'js/lib/chart.js', 'js/lib/device.js',
   'js/views/home.js', 'js/views/session-sheets.js', 'js/lib/workout-stats.js', 'js/lib/session-blocks.js', 'js/lib/program-from-session.js', 'js/views/session-summary.js', 'js/lib/barbell.js', 'js/workout/tools.js', 'js/data/ratings.js',
@@ -21,7 +22,7 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'mm-status').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -33,4 +34,26 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(async () => (await caches.match(req, { ignoreSearch: true })) ?? (req.mode === 'navigate' ? caches.match('index.html') : Response.error())),
   );
+});
+
+// Påmindelser: GitHub sender kun hvilken slags ({ kind }). Teksten vælges her ud fra appens status (mm-status).
+self.addEventListener('push', (e) => {
+  let kind = 'train';
+  try { kind = e.data?.json()?.kind || kind; } catch { /* tom besked */ }
+  e.waitUntil((async () => {
+    let st = null;
+    try { st = await (await (await caches.open('mm-status')).match('status.json'))?.json(); } catch { /* ingen status endnu */ }
+    const n = self.MMNudges.pick(kind, st, new Date(), Math.random());
+    await self.registration.showNotification(n.title, { body: n.body, tag: n.tag, icon: 'icons/icon-192.png', data: { url: n.url } });
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const c = all.find((x) => x.url.startsWith(self.registration.scope));
+    if (c) { await c.focus(); return c.navigate(url).catch(() => {}); }
+    return self.clients.openWindow(url);
+  })());
 });

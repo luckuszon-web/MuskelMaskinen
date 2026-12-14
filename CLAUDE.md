@@ -36,6 +36,12 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   Ugens sæt pr. muskel (`weekExercises` + `weekBlock`): forside og Overblik; under 10 gråt, 10 til 20 grønt, over 20 gult.
   Supersæt (`item.ss` = gruppe-id, via ⋯): ✓ hopper til næste i kæden, pausen starter først efter den sidste.
   Lange tal i sætfelterne får mindre skrift (`data-len`, `fit()` i `stepper.js`), så 102,5 kan ses på iPhone SE.
+- **Påmindelser (web push uden server):** `nudges.js` i roden er et almindeligt script (skema i dansk tid + tekster, `MMNudges`),
+  brugt af `sw.js` (importScripts), appen og `scripts/send-push.mjs`. GitHub-jobbet `.github/workflows/paamindelser.yml` kører 4 gange
+  dagligt (UTC 5, 6, 15, 16) og sender kun `{ kind }`, når skemaet passer i dansk tid. Teksten vælges på telefonen ud fra `mm-status`
+  (cache, skrevet af `writeStatus` i `js/lib/push.js`), så den passer til ugen. Slå til under Indstillinger: appen laver selv et
+  VAPID-nøglepar i browseren og giver én kode, som brugeren lægger i GitHub-hemmeligheden `PUSH_CONFIG` (aldrig i repo eller chat).
+  Kræver iPhone med appen på hjemmeskærmen (iOS 16.4+). GitHub slår planlagte jobs fra efter 60 dage uden commits.
   Sæt: tomme felter viser sidste gangs tal gråt (`hk`/`hr`); ✓ på et tomt sæt bruger de grå tal. Et sæt gemmes, når det er krydset af
   eller kg og reps er skrevet ind (`typed`). Opvarmningssæt (`w`) tæller aldrig i sæt, volumen, progression eller rekorder.
   Fri træning: pas-nøglen `FRI` (`FREE` i `programs.js`). Arkene (`openSheet`) følger tastaturet (visualViewport) og lukkes med swipe ned.

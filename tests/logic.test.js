@@ -280,3 +280,36 @@ test('ugens sæt pr. muskel: kun denne uge, opvarmning tæller ikke', async () =
   assert.equal(muscleSets([{ lib: { p: ['forlaar'], s: [] }, sets: ex[0].sets }]).forlaar, 1);
   assert.deepEqual([weekLevel(4), weekLevel(10), weekLevel(20), weekLevel(20.5)], ['lo', 'ok', 'ok', 'hi']);
 });
+
+test('påmindelser: skema i dansk tid, også ved sommertid', async () => {
+  await import('../nudges.js');
+  const N = globalThis.MMNudges;
+  // Vinter (UTC+1): 16:10 UTC = 17:10 dansk. Mandag 14. dec. 2026.
+  assert.equal(N.kindFor(new Date('2026-12-14T12:00:00Z'), 16), 'train');
+  assert.equal(N.kindFor(new Date('2026-12-14T12:00:00Z'), 15), '');
+  assert.equal(N.kindFor(new Date('2026-12-15T12:00:00Z'), 6), 'weigh');
+  assert.equal(N.kindFor(new Date('2026-12-15T12:00:00Z'), 5), '');
+  // Sommer (UTC+2): 15:10 UTC = 17:10 dansk. Onsdag 17. juni 2026.
+  assert.equal(N.kindFor(new Date('2026-06-17T12:00:00Z'), 15), 'train');
+  assert.equal(N.kindFor(new Date('2026-06-17T12:00:00Z'), 16), '');
+  assert.equal(N.kindFor(new Date('2026-12-16T12:00:00Z'), 6), '');
+});
+
+test('påmindelser: teksten passer til ugen', async () => {
+  await import('../nudges.js');
+  const { pick } = globalThis.MMNudges;
+  const sun = new Date(2026, 11, 20, 17);
+  const mon = new Date(2026, 11, 14, 17);
+  assert.equal(pick('train', { sessions: ['2026-12-20'], weighs: [] }, sun, 0.1).title, 'Godt gået i dag');
+  assert.equal(pick('train', { sessions: ['2026-12-15', '2026-12-17', '2026-12-19'], weighs: [] }, sun, 0.1).title, 'Ugens mål er nået');
+  assert.equal(pick('train', { sessions: ['2026-12-15', '2026-12-17'], weighs: [] }, sun, 0.1).title, 'Sidste chance i denne uge');
+  assert.equal(pick('train', { sessions: ['2026-12-15'], weighs: [] }, sun, 0.1).title, 'Ugens mål ryger');
+  assert.equal(pick('train', { sessions: ['2026-12-08'], weighs: [] }, mon, 0.1).title, '6 dage siden sidst');
+  const gen = pick('train', { sessions: ['2026-12-13'], weighs: [], next: 'Pas B' }, mon, 0.99);
+  assert.equal(gen.url, './#/');
+  assert.ok(!gen.body.includes('{'));
+  assert.equal(pick('weigh', { sessions: [], weighs: [] }, mon, 0.5).title, 'Vej dig i dag');
+  assert.equal(pick('weigh', { sessions: [], weighs: ['2026-12-04'] }, mon, 0.5).title, '10 dage uden vejning');
+  assert.equal(pick('weigh', { sessions: [], weighs: ['2026-12-12'] }, mon, 0.5).url, './#/vaegt');
+  assert.equal(pick('train', null, mon, 0.5).tag, 'mm-train');
+});

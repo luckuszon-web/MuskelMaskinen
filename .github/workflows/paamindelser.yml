@@ -1,0 +1,29 @@
+name: Påmindelser
+# Sender en påmindelse til telefonen efter skemaet i nudges.js (dansk tid). Kræver hemmeligheden PUSH_CONFIG,
+# som appen laver under Indstillinger, Påmindelser. GitHub kan være op til en halv time forsinket.
+on:
+  schedule:
+    - cron: '10 5 * * *'
+    - cron: '10 6 * * *'
+    - cron: '10 15 * * *'
+    - cron: '10 16 * * *'
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Hvad skal sendes nu'
+        type: choice
+        options: [train, weigh]
+        default: train
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund --ignore-scripts web-push@3
+      - run: node scripts/send-push.mjs
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+          KIND: ${{ inputs.kind }}
+          SCHEDULE: ${{ github.event.schedule }}

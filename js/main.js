@@ -1,5 +1,6 @@
 // Opstart: router (hash), bundmenu, ny-version-bjælke og service worker.
 import { subscribe, getData } from './store.js';
+import { writeStatus } from './lib/push.js';
 import { initWorkout, openWorkout, tickElapsed } from './workout/panel.js';
 import { initBubble } from './workout/bubble.js';
 import { icon } from './ui.js';
@@ -78,6 +79,8 @@ function render() {
 
 window.addEventListener('hashchange', render);
 subscribe(render);
+subscribe(writeStatus);
+writeStatus();
 initWorkout();
 initBubble();
 render();

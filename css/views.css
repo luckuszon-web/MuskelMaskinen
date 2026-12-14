@@ -170,3 +170,5 @@
 a.pick-main { text-decoration: none; color: inherit; }
 .ratings .meter { margin: 6px 0 4px; }
 .ratings .meter i { width: 20px; height: 7px; }
+.push-when { margin: 0; padding-left: 18px; }
+.push-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.45; }

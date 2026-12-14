@@ -3,6 +3,7 @@ import { getData, update, updateQuiet, replaceAll, emptyData } from '../store.js
 import { esc, icon, toast, confirmSheet } from '../ui.js';
 import { fmtDate, todayKey, fmtClock, fmt, parseNum } from '../lib/format.js';
 import { ALL_PLATES } from '../lib/barbell.js';
+import { pushHtml, pushClick } from './settings-push.js';
 import { programsHtml, programsClick } from './settings-programs.js';
 import { VERSION } from '../version.js';
 import { hardRefresh } from '../update.js';
@@ -20,6 +21,7 @@ export function render(root) {
         <input id="tm${i}" class="input num" inputmode="numeric" data-timer-set="${i}" value="${fmtClock(t)}"></div>`).join('')}</div>
       <label class="row gap check-row"><input type="checkbox" data-autorest ${d.autoRest ? 'checked' : ''}> Start pause automatisk ved ✓</label>
     </div>
+    ${pushHtml()}
     <div class="card stack">
       <h3>Stang og skiver</h3>
       <div class="field"><label for="bar-kg">Stangens vægt (kg)</label><input id="bar-kg" class="input num" inputmode="decimal" data-bar value="${fmt(d.bar)}"></div>
@@ -49,6 +51,7 @@ export function render(root) {
 
   root.onclick = async (e) => {
     if (await programsClick(e)) return;
+    if (await pushClick(e)) return;
     const pl = e.target.closest('[data-plate]');
     if (pl) {
       const p = Number(pl.dataset.plate);
