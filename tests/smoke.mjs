@@ -23,6 +23,19 @@ const errors = [];
 process.on('exit', (code) => { if (code && errors.length) console.error('Fundet før fejlen:\n' + errors.join('\n')); });
 const browser = await chromium.launch();
 
+// Syntetisk finger-swipe (appens bevægelser lytter på touch-hændelser).
+async function swipe(page, selector, x0, dx, y0 = null) {
+  await page.evaluate(({ selector, x0, dx, y0 }) => {
+    const el = document.querySelector(selector);
+    const r = el.getBoundingClientRect();
+    const y = y0 ?? r.top + r.height / 2;
+    const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(x0)], bubbles: true }));
+    for (let i = 1; i <= 6; i++) el.dispatchEvent(new TouchEvent('touchmove', { touches: [t(x0 + (dx * i) / 6)], bubbles: true }));
+    el.dispatchEvent(new TouchEvent('touchend', { touches: [], bubbles: true }));
+  }, { selector, x0, dx, y0 });
+}
+
 async function check(page, name, tag) {
   await page.waitForTimeout(700);
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -123,6 +136,25 @@ for (const [tag, dev] of sizes) {
     await page.locator('h1').first().waitFor();
     await check(page, name, tag);
   }
+  // iPhone-bevægelser: swipe fra venstre kant går tilbage; swipe en række til venstre viser Slet.
+  await page.goto(base + '#/historik');
+  await page.locator('.swipe-row a').first().click();
+  await page.locator('#view [data-act="edit"]').waitFor();
+  await swipe(page, '#view', 5, 200, 300);
+  await page.waitForFunction(() => location.hash === '#/historik');
+  await page.locator('.swipe-row').first().waitFor();
+  const before = await page.locator('.swipe-row').count();
+  const rb = await page.locator('.swipe-row').first().boundingBox();
+  await swipe(page, '.swipe-row', rb.x + rb.width - 20, -150);
+  await page.locator('.swipe-row.open').waitFor();
+  await check(page, 'swipe-slet', tag);
+  await page.locator('.swipe-row.open .swipe-del').click();
+  await page.locator('.sheet [data-act="yes"]').click();
+  await page.waitForFunction((n) => document.querySelectorAll('.swipe-row').length === n - 1, before);
+  // Tryk på den aktive fane ruller til toppen.
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await page.locator('#nav a[href="#/historik"]').click();
+  await page.waitForFunction(() => window.scrollY === 0);
   // Skift til Upper / Lower og se, at forsiden foreslår Upper.
   await page.goto(base + '#/indstillinger');
   await page.locator('[data-prog="ul"]').click();

@@ -1,9 +1,9 @@
 // Service worker: appen virker uden net i fitnesscentret.
 // Netværk først (så opdateringer altid kommer med), ellers den gemte kopi.
 importScripts('nudges.js');
-const CACHE = 'mm-v12';
+const CACHE = 'mm-v13';
 const SHELL = [
-  './', 'index.html', 'nudges.js', 'js/lib/push.js', 'js/views/settings-push.js', 'js/views/food.js', 'js/lib/food.js', 'js/data/foods.js', 'manifest.webmanifest', 'css/base.css', 'css/components.css', 'css/views.css', 'css/workout.css', 'fonts/manrope.woff2', 'fonts/sora.woff2', 'icons/icon.svg', 'icons/icon-180.png',
+  './', 'index.html', 'nudges.js', 'js/lib/push.js', 'js/views/settings-push.js', 'js/views/food.js', 'js/lib/food.js', 'js/data/foods.js', 'manifest.webmanifest', 'css/base.css', 'css/components.css', 'css/views.css', 'css/workout.css', 'css/ios.css', 'js/lib/ios.js', 'fonts/manrope.woff2', 'fonts/sora.woff2', 'icons/icon.svg', 'icons/icon-180.png',
   'js/main.js', 'js/update.js', 'js/version.js', 'js/store.js', 'js/program.js', 'js/ui.js', 'js/actions.js',
   'js/lib/format.js', 'js/lib/training.js', 'js/lib/bodyweight.js', 'js/lib/chart.js', 'js/lib/device.js',
   'js/views/home.js', 'js/views/session-sheets.js', 'js/lib/workout-stats.js', 'js/lib/session-blocks.js', 'js/lib/program-from-session.js', 'js/views/session-summary.js', 'js/lib/barbell.js', 'js/workout/tools.js', 'js/data/ratings.js',

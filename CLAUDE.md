@@ -36,6 +36,11 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   Ugens sæt pr. muskel (`weekExercises` + `weekBlock`): forside og Overblik; under 10 gråt, 10 til 20 grønt, over 20 gult.
   Supersæt (`item.ss` = gruppe-id, via ⋯): ✓ hopper til næste i kæden, pausen starter først efter den sidste.
   Lange tal i sætfelterne får mindre skrift (`data-len`, `fit()` i `stepper.js`), så 102,5 kan ses på iPhone SE.
+- **iPhone-styring (`js/lib/ios.js`, `css/ios.css`):** swipe fra venstre kant går tilbage på undersider (appens egen sti `trail`
+  i `main.js`, ikke browserens historik). Rækker med `.swipe-row` (`.swipe-main` + `.swipe-del`) swipes til venstre for Slet
+  (vægtmålinger, pas i historikken). Tryk på aktiv fane ruller til toppen; lister husker rulleposition. Baggrunden låses under ark
+  (`html.sheet-open`). Afkrydsning i `.check-row` vises som iOS-kontakt. `maximum-scale=1` forhindrer zoom i felter med lille skrift.
+  Touch-hændelser er passive; test dem med `swipe()` i `tests/smoke.mjs` (vent på, at siden er tegnet først).
 - **Madlog:** `data.food = { dato: [{ id, n, k, p }] }` (navn, kcal, protein; ryddes efter 120 dage). Kort "Mad i dag" på forsiden og
   arket i `views/food.js`: ét tryk på en madvare tilføjer en portion (senest brugt først, så `js/data/foods.js`), eller skriv kcal og
   protein selv. Dag frem og tilbage. Mål fra `data.goals`. Rene funktioner i `js/lib/food.js`.

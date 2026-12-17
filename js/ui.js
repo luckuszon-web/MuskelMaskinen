@@ -38,7 +38,7 @@ export function openSheet(html, onAct = () => {}) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-backdrop';
   wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-  let close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+  let close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); if (!document.querySelector('.sheet-backdrop')) document.documentElement.classList.remove('sheet-open'); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   wrap.addEventListener('click', (e) => {
     if (e.target === wrap) return close();
@@ -57,6 +57,7 @@ export function openSheet(html, onAct = () => {}) {
   fit();
   swipeDown(wrap.firstElementChild, () => close());
   document.body.append(wrap);
+  document.documentElement.classList.add('sheet-open');
   const first = wrap.querySelector('[autofocus]');
   if (first) { first.focus(); first.select?.(); }
   return { close, el: wrap };

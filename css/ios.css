@@ -1,0 +1,33 @@
+/* iPhone-følelse: ingen zoom/markering ved lange tryk, låst baggrund under ark, kontakter, tryk-feedback og swipe. */
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+.nav, .btn, button, .list a, .item, .chip, img, .wo-mini, .seg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+a, button, input, label { touch-action: manipulation; }
+
+/* Tryk-feedback på rækker som i iOS-lister */
+.list a, .list .item { transition: background 0.15s; }
+.list a:active, .list .item:active { background: oklch(1 0 0 / 0.05); }
+.food-item, .chip, .nav a { transition: transform 0.12s, background 0.15s; }
+.nav a:active { transform: scale(0.94); }
+
+/* Kontakt (iOS-switch) i stedet for afkrydsningsfelt */
+.check-row input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: 0 0 auto; position: relative; width: 51px; height: 31px; margin: 0;
+  border-radius: 999px; background: oklch(1 0 0 / 0.16); transition: background 0.2s; cursor: pointer;
+}
+.check-row input[type="checkbox"]::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px oklch(0 0 0 / 0.35); transition: transform 0.22s var(--ease);
+}
+.check-row input[type="checkbox"]:checked { background: var(--accent); }
+.check-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+.check-row { justify-content: space-between; flex-direction: row-reverse; color: var(--text); }
+
+/* Swipe til venstre for at slette */
+.swipe-row { position: relative; overflow: hidden; }
+.swipe-main { position: relative; z-index: 1; background: var(--card); transition: transform 0.25s var(--ease); width: 100%; }
+.swipe-row.open .swipe-main { transform: translateX(-88px); }
+.swipe-del {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 88px; border: 0; background: oklch(0.62 0.2 25); color: #fff;
+  font-weight: 700; font-size: 15px; cursor: pointer;
+}
+html.wo-open body { overflow: hidden; }

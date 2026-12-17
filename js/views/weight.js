@@ -1,6 +1,6 @@
 // Kropsvægt: graf med dagens tal og 7-dages snit, ugentlig ændring, mål og kalorier.
 import { getData, update, updateQuiet } from '../store.js';
-import { esc, icon, openSheet, confirmSheet } from '../ui.js';
+import { esc, icon, openSheet, confirmSheet, toast } from '../ui.js';
 import { fmt, fmt1, fmtSigned, fmtDate, fmtShort, keyFromDay, parseNum, todayKey, dayNum } from '../lib/format.js';
 import { avg7, weeklyChange, series, gainStatus, fastLabel, isFasting } from '../lib/bodyweight.js';
 import { lineChart } from '../lib/chart.js';
@@ -57,7 +57,7 @@ export function render(root) {
     </div>
     <div class="card"><h3>Målinger</h3>
       <ul class="list">${[...d.weights].reverse().slice(0, 20).map((w) => `
-        <li><button class="item plain" data-edit="${esc(w.id)}"><span class="grow"><span>${esc(fmtDate(w.date))}</span>${entryMeta(w) ? `<br><span class="w-entry-meta">${esc(entryMeta(w))}</span>` : ''}</span><strong class="num">${fmt(w.kg)} kg</strong>${icon.right}</button></li>`).join('') || '<li class="muted item">Ingen målinger endnu</li>'}</ul>
+        <li class="swipe-row"><button class="item plain swipe-main" data-edit="${esc(w.id)}"><span class="grow"><span>${esc(fmtDate(w.date))}</span>${entryMeta(w) ? `<br><span class="w-entry-meta">${esc(entryMeta(w))}</span>` : ''}</span><strong class="num">${fmt(w.kg)} kg</strong>${icon.right}</button><button class="swipe-del" data-wdel="${esc(w.id)}">Slet</button></li>`).join('') || '<li class="muted item">Ingen målinger endnu</li>'}</ul>
     </div>
   </div>`;
 
@@ -65,6 +65,8 @@ export function render(root) {
     const r = e.target.closest('[data-range]');
     if (r) { range = Number(r.dataset.range); return render(root); }
     if (e.target.closest('[data-act="log"]')) return openLogWeight();
+    const wd = e.target.closest('[data-wdel]');
+    if (wd) { update((x) => { x.weights = x.weights.filter((y) => y.id !== wd.dataset.wdel); }); return toast('Målingen er slettet'); }
     const ed = e.target.closest('[data-edit]');
     if (ed) editEntry(ed.dataset.edit);
   };

@@ -5,6 +5,7 @@ import { initWorkout, openWorkout, tickElapsed } from './workout/panel.js';
 import { initBubble } from './workout/bubble.js';
 import { icon } from './ui.js';
 import { startUpdateCheck } from './update.js';
+import { initIOS } from './lib/ios.js';
 import * as home from './views/home.js';
 import * as weight from './views/weight.js';
 import * as history from './views/history.js';
@@ -44,6 +45,9 @@ const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let current = null;
 let lastHash = null;
+const scrollPos = new Map();
+let fromTab = false;
+let subPage = false;
 
 function render() {
   const hash = location.hash || '#/';
@@ -56,6 +60,7 @@ function render() {
   if (current && current !== match.mod) current.leave?.();
   current = match.mod;
   nav.hidden = match.tab === null;
+  subPage = !tabs.some(([, href]) => href === hash || (hash === '#/pas' && href === '#/')) && hash !== '#/';
   // Når et pas er i gang, hedder første fane "Træning" med lysende prik og tid, og den åbner træningsvinduet.
   const live = !!getData().active;
   nav.innerHTML = tabs.map(([id, href, label, ic]) => {
@@ -67,17 +72,39 @@ function render() {
   match.mod.render(view, ...match.params);
   if (hash === '#/pas') openWorkout();
   if (hash !== lastHash) {
-    window.scrollTo(0, 0);
+    // Som i iPhone-apps: tilbage til en liste husker, hvor man var. Tryk på en fane starter fra toppen.
+    const y = fromTab ? 0 : scrollPos.get(hash) ?? 0;
+    fromTab = false;
+    requestAnimationFrame(() => window.scrollTo(0, y));
     view.classList.remove('enter');
     void view.offsetWidth;
     view.classList.add('enter');
     clearTimeout(render.t);
     render.t = setTimeout(() => view.classList.remove('enter'), 1200);
   }
+  if (hash !== lastHash) {
+    if (trail.at(-2) === hash) trail.pop();
+    else if (tabs.some(([, href]) => href === hash)) trail.splice(0, trail.length, hash);
+    else trail.push(hash);
+  }
   lastHash = hash;
 }
 
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { if (lastHash) scrollPos.set(lastHash, window.scrollY); render(); });
+// Tryk på den aktive fane: rul til toppen. Tryk på en fane: start fra toppen af den.
+nav.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  if (a.getAttribute('href') === (location.hash || '#/')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  fromTab = true;
+  scrollPos.delete(a.getAttribute('href'));
+});
+// Appens egen tilbage-sti (browserens historik kan pege andre steder hen i en hjemmeskærmsapp).
+const trail = [];
+initIOS(view, () => subPage, () => {
+  const tab = tabs.find(([id]) => id === routes.find(([re]) => re.test(location.hash))?.[2]);
+  location.hash = trail.at(-2) ?? tab?.[1] ?? '#/';
+});
 subscribe(render);
 subscribe(writeStatus);
 writeStatus();
