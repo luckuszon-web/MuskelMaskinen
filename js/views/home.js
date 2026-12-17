@@ -10,6 +10,7 @@ import { programById, passName, allPrograms, FREE } from '../programs.js';
 import { openLogWeight, adviceCard } from './weight-shared.js';
 import { exportData } from './settings.js';
 import { weekBlock } from '../lib/session-blocks.js';
+import { foodCard, openFood } from './food.js';
 import { weekExercises } from '../lib/workout-stats.js';
 
 // Data ligger kun i browseren. Mind om backup, når der er noget at miste, og den sidste er over 14 dage gammel.
@@ -87,13 +88,10 @@ export function render(root) {
 
     ${ups.length ? `<div class="card stack"><div class="row gap"><span class="icon-tile">${icon.up}</span><div><h3>Klar til mere vægt</h3><div class="small muted">Du ramte toppen sidste gang</div></div></div>
       <div class="up-list">${ups.map((x) => `<div class="up-item"><span class="grow">${esc(x.s.name)}</span><span class="pill good num">${fmt(x.p.kg)} kg</span></div>`).join('')}</div></div>` : ''}
+    ${foodCard(d)}
     ${weekBlock(weekExercises(d.sessions, todayKey()))}
     ${backupCard(d, today)}
     ${adviceCard()}
-    <a class="card link goal-row" href="#/vaegt">
-      <div><span class="icon-tile">${icon.flame}</span><div><div class="lbl">Kalorier</div><strong class="num">${fmt(d.goals.kcal)}</strong></div></div>
-      <div><span class="icon-tile">${icon.target}</span><div><div class="lbl">Protein</div><strong class="num">${fmt(d.goals.protein)} g</strong></div></div>
-    </a>
   </div>`;
 
   root.onclick = (e) => {
@@ -103,6 +101,7 @@ export function render(root) {
     if (!b) return;
     if (b.dataset.act === 'start') startSession(b.dataset.p);
     if (b.dataset.act === 'weigh') openLogWeight();
+    if (b.dataset.act === 'food') openFood();
     if (b.dataset.act === 'editprog') editProgram(prog);
     if (b.dataset.act === 'backup') exportData();
     if (b.dataset.act === 'backup-later') update((x) => { x.backupSnooze = today + 7; });

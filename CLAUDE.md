@@ -36,6 +36,9 @@ selvhostede skrifttyper og ikoner, ingen eksterne scripts.
   Ugens sæt pr. muskel (`weekExercises` + `weekBlock`): forside og Overblik; under 10 gråt, 10 til 20 grønt, over 20 gult.
   Supersæt (`item.ss` = gruppe-id, via ⋯): ✓ hopper til næste i kæden, pausen starter først efter den sidste.
   Lange tal i sætfelterne får mindre skrift (`data-len`, `fit()` i `stepper.js`), så 102,5 kan ses på iPhone SE.
+- **Madlog:** `data.food = { dato: [{ id, n, k, p }] }` (navn, kcal, protein; ryddes efter 120 dage). Kort "Mad i dag" på forsiden og
+  arket i `views/food.js`: ét tryk på en madvare tilføjer en portion (senest brugt først, så `js/data/foods.js`), eller skriv kcal og
+  protein selv. Dag frem og tilbage. Mål fra `data.goals`. Rene funktioner i `js/lib/food.js`.
 - **Påmindelser (web push uden server):** `nudges.js` i roden er et almindeligt script (skema i dansk tid + tekster, `MMNudges`),
   brugt af `sw.js` (importScripts), appen og `scripts/send-push.mjs`. GitHub-jobbet `.github/workflows/paamindelser.yml` kører 4 gange
   dagligt (UTC 5, 6, 15, 16) og sender kun `{ kind }`, når skemaet passer i dansk tid. Teksten vælges på telefonen ud fra `mm-status`

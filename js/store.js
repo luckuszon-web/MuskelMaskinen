@@ -25,6 +25,7 @@ export function emptyData() {
     bar: 20,
     plates: [25, 20, 15, 10, 5, 2.5, 1.25],
     push: null,
+    food: {},
   };
 }
 
@@ -56,6 +57,10 @@ export function normalize(d) {
     bar: typeof d.bar === 'number' && d.bar >= 0 ? d.bar : base.bar,
     plates: Array.isArray(d.plates) && d.plates.length && d.plates.every((n) => n > 0) ? d.plates : base.plates,
     active: d.active && Array.isArray(d.active.items) ? d.active : null,
+    food: d.food && typeof d.food === 'object' && !Array.isArray(d.food)
+      ? Object.fromEntries(Object.entries(d.food).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v))
+        .map(([k, v]) => [k, v.filter((e) => e && typeof e.n === 'string' && typeof e.k === 'number')]))
+      : {},
     favorites: Array.isArray(d.favorites) ? d.favorites.filter((x) => typeof x === 'string') : [],
     goals: { ...base.goals, ...(d.goals ?? {}) },
     advice: { ...base.advice, ...(d.advice ?? {}) },

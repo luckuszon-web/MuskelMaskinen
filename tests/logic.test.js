@@ -313,3 +313,20 @@ test('påmindelser: teksten passer til ugen', async () => {
   assert.equal(pick('weigh', { sessions: [], weighs: ['2026-12-12'] }, mon, 0.5).url, './#/vaegt');
   assert.equal(pick('train', null, mon, 0.5).tag, 'mm-train');
 });
+
+test('madlog: dagens totaler, senest brugt og oprydning', async () => {
+  const { dayTotals, recentFoods, pruneFood, avgDays } = await import('../js/lib/food.js');
+  const food = {
+    '2026-12-15': [{ n: 'Whey 1 scoop', k: 120, p: 24 }, { n: 'Banan', k: 100, p: 1 }],
+    '2026-12-16': [{ n: 'Whey 1 scoop', k: 120, p: 24 }, { n: 'Shake', k: 800, p: 30 }],
+    '2026-12-17': [{ n: 'Shake', k: 810, p: 32 }],
+    '2026-06-01': [{ n: 'Gammel', k: 1, p: 0 }],
+  };
+  assert.deepEqual(dayTotals(food['2026-12-16']), { k: 920, p: 54 });
+  assert.deepEqual(dayTotals(undefined), { k: 0, p: 0 });
+  const r = recentFoods(food, '2026-12-17');
+  assert.deepEqual(r.slice(0, 2).map((f) => [f.n, f.k]), [['Shake', 810], ['Whey 1 scoop', 120]]);
+  assert.equal(r.length, 4);
+  assert.deepEqual(Object.keys(pruneFood(food, '2026-12-17')).sort(), ['2026-12-15', '2026-12-16', '2026-12-17']);
+  assert.deepEqual(avgDays(food, '2026-12-17', 2), { k: 570, p: 39.5, days: 2 });
+});

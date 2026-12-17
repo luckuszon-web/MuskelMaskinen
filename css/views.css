@@ -172,3 +172,22 @@ a.pick-main { text-decoration: none; color: inherit; }
 .ratings .meter i { width: 20px; height: 7px; }
 .push-when { margin: 0; padding-left: 18px; }
 .push-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.45; }
+
+/* Madlog */
+.fbar i { display: block; height: 10px; margin: 6px 0 4px; border-radius: 5px; background: oklch(1 0 0 / 0.07); overflow: hidden; }
+.fbar b { display: block; height: 100%; border-radius: 5px; background: var(--grad); }
+.fbar b.full { background: var(--accent); }
+.food-day { align-items: center; }
+.food-list { list-style: none; margin: 0; padding: 0; }
+.food-list li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--border); }
+.food-own { display: grid; grid-template-columns: 1fr 1fr 56px; gap: 6px; }
+.food-own [name=n] { grid-column: 1 / -1; }
+.food-own .input { padding: 0 14px; font-family: inherit; font-size: 16px; font-weight: 600; min-height: 48px; text-align: left; letter-spacing: 0; }
+.food-own .btn { min-height: 48px; padding: 0; }
+.food-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 20px; }
+.food-sub { grid-column: 1 / -1; margin: 6px 0 0; }
+.food-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 12px; text-align: left;
+  border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 14px; cursor: pointer;
+}
+.food-item:active { transform: scale(0.97); }

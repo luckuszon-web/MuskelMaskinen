@@ -274,6 +274,28 @@ for (const [tag, dev] of sizes) {
   await page.goto(base + '#/');
   await page.getByText('Mit kettlebellpas').first().waitFor();
   await page.getByText('Ugens sæt pr. muskel').waitFor();
+  // Madlog: et tryk på en madvare, eget tal, fjern, i går og tilbage.
+  await page.locator('[data-act="food"]').click();
+  await page.locator('.sheet .food-item', { hasText: 'Whey 1 scoop' }).click();
+  await page.locator('.food-list li', { hasText: 'Whey 1 scoop' }).waitFor();
+  await page.locator('.sheet [data-own] [name=n]').fill('Sengetidsshake');
+  await page.locator('.sheet [data-own] [name=k]').fill('800');
+  await page.locator('.sheet [data-own] [name=p]').fill('32');
+  await page.locator('.sheet [data-own] button').click();
+  await page.locator('.sheet', { hasText: 'Mangler 2.080 kcal' }).waitFor();
+  await page.locator('.sheet .food-item', { hasText: 'Sengetidsshake' }).first().waitFor();
+  await page.locator('.sheet [data-q]').fill('kylling');
+  if (await page.locator('.sheet .food-item').count() !== 1) errors.push(`${tag}: søgning i mad viste forkerte madvarer`);
+  await page.locator('.sheet [data-q]').blur();
+  await page.locator('.sheet').evaluate((s) => { s.scrollTop = 0; });
+  await check(page, 'mad', tag);
+  await page.locator('.food-list [data-act="del"]').first().click();
+  await page.locator('.sheet', { hasText: 'Mangler 2.200 kcal' }).waitFor();
+  await page.locator('.sheet [data-act="prev"]').click();
+  await page.locator('.sheet [data-daylabel]', { hasText: 'I går' }).waitFor();
+  await page.locator('.sheet [data-act="next"]').click();
+  await page.locator('.sheet [data-act="close"]').click();
+  await page.locator('.food-card', { hasText: 'Mangler 2.200 kcal' }).waitFor();
   await check(page, 'eget-program', tag);
   await page.locator('[data-act="editprog"]').click();
   await page.locator('.sheet a[href^="#/program/"]').first().click();
